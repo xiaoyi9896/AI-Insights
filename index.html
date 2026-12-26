@@ -382,10 +382,10 @@ html[data-sun-phase="dusk"] .oc-world { filter: saturate(1.10) hue-rotate(4deg);
   display: flex; flex-direction: column; border-radius: 16px; padding: 20px 22px;
 }
 .arch-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.45); background: var(--card-h); }
-.c-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.c-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .c-id { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.c-issue { font-weight: 700; color: var(--ac); }
-.c-date { color: var(--mut); }
+.c-issue { font-weight: 700; color: var(--ac); white-space: nowrap; }
+.c-date { color: var(--mut); white-space: nowrap; }
 .c-new {
   font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
   background: rgba(251, 191, 36, 0.18); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35);
