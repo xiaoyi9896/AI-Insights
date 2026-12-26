@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%23FAF9F5'%3E%E9%9C%96%3C/text%3E%3C/svg%3E">
+<title>AI 辅助销售风控本体调研：业界实现谱系与 SAP / Sayari 深度拆解 · 译霖密报</title>
+<style>
+:root{
+  color-scheme: light only;
+  --paper:#FAF9F5; --paper2:#F3F1E8; --card:#FFFFFF; --line:#E4E4E7; --line2:#D4D4D8;
+  --ink:#18181B; --body:#3F3F46; --muted:#71717A;
+  --c1:#1D4ED8; --c1s:#EFF6FF; --c1b:#BFDBFE;
+  --c2:#B45309; --c2s:#FFFBEB; --c2b:#FDE68A;
+  --c3:#047857; --c3s:#ECFDF5; --c3b:#A7F3D0;
+  --c4:#6D28D9; --c4s:#F5F3FF; --c4b:#DDD6FE;
+  --c5:#BE123C; --c5s:#FFF1F2; --c5b:#FECDD3;
+}
+html, body{ background:#FAF9F5 !important; color:#18181B; margin:0; }
+*{ box-sizing:border-box; }
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Segoe UI",sans-serif;
+  font-size:15px; line-height:1.7; color:var(--body); -webkit-font-smoothing:antialiased;
+}
+a{ color:var(--c1); text-decoration:none; }
+a:hover{ text-decoration:underline; }
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.86em; background:var(--paper2); border:1px solid var(--line);
+  border-radius:5px; padding:1px 5px; color:var(--ink);
+}
+pre{
+  margin:10px 0 0; padding:13px 15px; border-radius:10px;
+  background:#18181B; color:#F4F4F5; font-size:12.5px; line-height:1.58;
+  overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+pre .k{ color:#93C5FD; } pre .s{ color:#86EFAC; } pre .n{ color:#FCD34D; } pre .c{ color:#A1A1AA; }
+
+/* Masthead */
+.masthead{
+  position:sticky; top:0; z-index:40;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.masthead-inner{
+  max-width:1240px; margin:0 auto; padding:11px 28px;
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+}
+.mast-left{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.brand-pill{
+  font-size:12px; font-weight:800; letter-spacing:.03em; color:#fff;
+  background:var(--ink); padding:4px 11px; border-radius:999px;
+}
+.topic-pill{
+  font-size:12px; font-weight:700; color:var(--c1);
+  background:var(--c1s); border:1px solid var(--c1b); padding:3px 10px; border-radius:999px;
+}
+.meta-pill{
+  font-size:11.5px; font-weight:600; color:var(--muted);
+  border:1px dashed var(--line2); padding:2px 9px; border-radius:999px;
+}
+.nav-pills{ display:flex; gap:6px; flex-wrap:wrap; }
+.nav-pills a{
+  font-size:12.5px; font-weight:600; color:var(--body);
+  background:var(--paper); border:1px solid var(--line); padding:4px 11px; border-radius:999px;
+}
+.nav-pills a:hover{ text-decoration:none; border-color:var(--c1b); color:var(--c1); background:#fff; }
+
+main{ max-width:1240px; margin:0 auto; padding:28px 28px 56px; }
+.kicker{ font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--c1); text-transform:uppercase; }
+h1{ margin:8px 0 10px; font-size:31px; line-height:1.28; color:var(--ink); letter-spacing:-.015em; }
+.deck{ font-size:15.5px; color:var(--body); margin:0 0 18px; max-width:980px; }
+
+/* Semantic badges */
+.badge{
+  display:inline-block; font-size:11px; font-weight:700; line-height:1.4;
+  padding:2px 8px; border-radius:999px; white-space:nowrap; vertical-align:middle;
+}
+.b-off{ color:var(--c3); background:var(--c3s); border:1px solid var(--c3b); }
+.b-self{ color:var(--c2); background:var(--c2s); border:1px solid var(--c2b); }
+.b-unv{ color:var(--c5); background:var(--c5s); border:1px solid var(--c5b); }
+.b-eng{ color:var(--c4); background:var(--c4s); border:1px solid var(--c4b); }
+.b-blue{ color:var(--c1); background:var(--c1s); border:1px solid var(--c1b); }
+
+/* Executive KPI Strip */
+.kpi-strip{
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin:20px 0 28px;
+}
+.kpi{
+  background:#fff; border:1px solid var(--line); border-radius:14px; padding:15px 17px;
+  border-top:3px solid var(--c1);
+}
+.kpi.k2{ border-top-color:var(--c2); }
+.kpi.k3{ border-top-color:var(--c3); }
+.kpi.k4{ border-top-color:var(--c4); }
+.kpi .kl{ font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:.03em; }
+.kpi .kv{ font-size:21px; font-weight:800; color:var(--ink); margin:4px 0 5px; line-height:1.25; }
+.kpi .kd{ font-size:12.5px; color:var(--body); margin:0; line-height:1.5; }
+
+section{ margin-bottom:44px; scroll-margin-top:76px; }
+.sec-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:16px;
+}
+h2{ margin:0; font-size:21px; color:var(--ink); display:flex; align-items:center; gap:10px; }
+h2 .sn{
+  font-family:ui-monospace,monospace; font-size:13px; font-weight:800;
+  color:#fff; background:var(--c1); padding:2px 8px; border-radius:6px;
+}
+.sec-sub{ font-size:12.5px; color:var(--muted); }
+h3{ margin:0 0 8px; font-size:16px; color:var(--ink); }
+
+.card{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+.grid2{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.grid3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.grid4{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+
+/* SVG Stage */
+.svg-stage{
+  background:#fff; border:1px solid var(--line); border-radius:16px;
+  padding:16px 18px 14px; margin-bottom:18px;
+}
+.svg-head{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  flex-wrap:wrap; margin-bottom:10px;
+}
+.svg-title{ font-size:14.5px; font-weight:800; color:var(--ink); display:flex; align-items:center; gap:8px; }
+.svg-legend{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+.lg-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:4px; vertical-align:middle; }
+.svg-box{
+  background:#FDFCF9; border:1px solid var(--line); border-radius:12px;
+  overflow:hidden; padding:4px;
+}
+svg.dyn{ display:block; width:100%; height:auto; }
+svg.dyn text{ stroke:none !important; stroke-width:0 !important; paint-order:fill; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+@keyframes nodePulse{ 0%,100%{ stroke-opacity:.45; } 50%{ stroke-opacity:1; } }
+@keyframes dashFlow{ from{ stroke-dashoffset:24; } to{ stroke-dashoffset:0; } }
+.flow-dash{ stroke-dasharray:6 6; animation:dashFlow 1.6s linear infinite; }
+.pulse-a{ animation:nodePulse 3.6s ease-in-out infinite; }
+.pulse-b{ animation:nodePulse 3.6s ease-in-out 1.2s infinite; }
+.pulse-c{ animation:nodePulse 3.6s ease-in-out 2.4s infinite; }
+
+/* Filter tabs */
+.filter-bar{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.fbtn{
+  cursor:pointer; font-family:inherit; font-size:12.5px; font-weight:700;
+  padding:6px 13px; border-radius:999px; border:1px solid var(--line);
+  background:#fff; color:var(--body); transition:all .16s ease;
+}
+.fbtn:hover{ border-color:var(--c1b); color:var(--c1); }
+.fbtn.on{ background:var(--c1); border-color:var(--c1); color:#fff; }
+
+/* Vendor table */
+.tbl-wrap{ overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:14px; }
+table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+thead th{
+  text-align:left; padding:11px 13px; font-size:12px; font-weight:800; color:var(--ink);
+  background:var(--paper2); border-bottom:1px solid var(--line); white-space:nowrap;
+}
+tbody td{
+  padding:12px 13px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.58;
+}
+tbody tr:last-child td{ border-bottom:none; }
+tbody tr:hover{ background:#FCFBF7; }
+.stars{ color:#D97706; letter-spacing:1px; font-size:13px; white-space:nowrap; }
+.vname{ font-weight:800; color:var(--ink); font-size:14px; display:block; margin-bottom:2px; }
+.vsub{ font-size:12px; color:var(--muted); display:block; }
+
+/* Sub-tabs (SAP / Sayari) */
+.subtabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.stab{
+  cursor:pointer; font-family:inherit; font-size:13px; font-weight:700;
+  padding:7px 14px; border-radius:10px; border:1px solid var(--line);
+  background:var(--paper); color:var(--body); transition:all .16s ease;
+}
+.stab:hover{ border-color:var(--c1b); color:var(--c1); }
+.stab.on{ background:#fff; border-color:var(--c1); color:var(--c1); box-shadow:0 2px 8px rgba(29,78,216,.09); }
+.spanel{ display:none; }
+.spanel.on{ display:block; }
+
+.callout{
+  background:var(--paper); border-left:4px solid var(--c2); border-radius:0 10px 10px 0;
+  padding:11px 15px; font-size:13.5px; margin-top:12px;
+}
+.callout.green{ border-left-color:var(--c3); background:var(--c3s); }
+.callout.blue{ border-left-color:var(--c1); background:var(--c1s); }
+.callout.red{ border-left-color:var(--c5); background:var(--c5s); }
+
+/* Interactive Sandbox */
+.sim-grid{ display:grid; grid-template-columns:320px minmax(0,1fr); gap:16px; }
+.sim-btn{
+  width:100%; text-align:left; cursor:pointer; font-family:inherit;
+  background:#fff; border:1px solid var(--line); border-radius:12px;
+  padding:12px 14px; margin-bottom:10px; transition:all .16s ease; display:block;
+}
+.sim-btn:last-child{ margin-bottom:0; }
+.sim-btn:hover{ border-color:var(--c1b); }
+.sim-btn.on{ border-color:var(--c1); background:var(--c1s); box-shadow:0 3px 12px rgba(29,78,216,.10); }
+.sim-btn .st{ font-size:13.5px; font-weight:800; color:var(--ink); display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.sim-btn .sd{ font-size:12px; color:var(--muted); margin-top:3px; line-height:1.45; }
+
+.sim-stage{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+.sim-row{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.sim-box{ background:var(--paper); border:1px solid var(--line); border-radius:11px; padding:12px 14px; }
+.sim-box h4{ margin:0 0 6px; font-size:12.5px; font-weight:800; color:var(--ink); letter-spacing:.02em; display:flex; align-items:center; gap:6px; }
+.sim-box ul{ margin:0; padding-left:18px; font-size:13px; line-height:1.6; }
+.score-bar{ height:9px; border-radius:999px; background:#E4E4E7; overflow:hidden; margin:8px 0 4px; }
+.score-fill{ height:100%; border-radius:999px; transition:width .35s ease; }
+
+/* Architecture 4-layer cards */
+.arch-card{
+  background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px;
+  border-top:3px solid var(--c1);
+}
+.arch-card.l2{ border-top-color:var(--c3); }
+.arch-card.l3{ border-top-color:var(--c2); }
+.arch-card.l4{ border-top-color:var(--c4); }
+.arch-num{ font-family:ui-monospace,monospace; font-size:12px; font-weight:800; color:var(--muted); }
+.arch-card h3{ margin:4px 0 8px; font-size:15.5px; }
+.arch-card ul{ margin:0; padding-left:17px; font-size:13px; line-height:1.62; }
+
+/* Sources */
+.src-list{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 18px; font-size:12.5px; margin:0; padding-left:18px; }
+.src-list li{ line-height:1.55; }
+
+footer{
+  max-width:1240px; margin:0 auto; padding:18px 28px 36px;
+  border-top:1px solid var(--line); font-size:12.5px; color:var(--muted);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+}
+
+@media (max-width:960px){
+  .kpi-strip,.grid4{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .grid3{ grid-template-columns:1fr; }
+  .sim-grid{ grid-template-columns:1fr; }
+}
+@media (max-width:720px){
+  .kpi-strip,.grid2,.sim-row,.src-list{ grid-template-columns:1fr; }
+  main{ padding:20px 16px 40px; }
+  .masthead-inner{ padding:10px 16px; }
+  h1{ font-size:24px; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="mast-left">
+      <span class="brand-pill">译霖密报 · 动态调研报告</span>
+      <span class="topic-pill">AI 辅助销售风控 × 本体架构</span>
+      <span class="meta-pill">2026-12-26 · 联合出品：凌霜 × 姜妩 × 墨晨</span>
+    </div>
+    <nav class="nav-pills">
+      <a href="#sec-arch">全景架构</a>
+      <a href="#sec-landscape">业界谱系</a>
+      <a href="#sec-sap">SAP 深拆</a>
+      <a href="#sec-sayari">Sayari 深拆</a>
+      <a href="#sec-sandbox">单据推演沙箱</a>
+      <a href="#sec-blueprint">落地蓝图</a>
+      <a href="#sec-sources">一手出处</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="kicker">ONTOLOGY-DRIVEN AI SALES RISK INTELLIGENCE · QUOTE-TO-ORDER</div>
+  <h1>AI 辅助销售风控：业界本体实现谱系与 SAP / Sayari 深度调研</h1>
+  <p class="deck">
+    面向<strong>业务机会（Opportunity）→ 报价单（Quotation）→ 商务申请（Commercial Approval）→ 销售订单（Sales Order）</strong>四类单据，系统核查全球 8 家代表厂商如何以本体承载领域对象、风险指标与风险规则，并重点拆解 <strong>SAP</strong> 与 <strong>Sayari</strong> 的模块边界与真实工程实现。
+    <span class="badge b-off">官方公开</span>
+    <span class="badge b-self">企业自报</span>
+    <span class="badge b-unv">未公开/未证实</span>
+  </p>
+
+  <!-- Executive KPI Summary -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kl">业界实现格局</div>
+      <div class="kv">4 大流派分化</div>
+      <p class="kd">无厂商拿 RDF/OWL 当毫秒级同步拦截引擎，亦无厂商让 LLM 硬算信用与财务敞口。</p>
+    </div>
+    <div class="kpi k3">
+      <div class="kl">最贴合四单据本体</div>
+      <div class="kv">Palantir × Celonis</div>
+      <p class="kd">Palantir 操作本体最适合自建四单据闭环；Celonis OCDM 原生覆盖订单信用冻结与 KPI。</p>
+    </div>
+    <div class="kpi k2">
+      <div class="kl">SAP 真实架构</div>
+      <div class="kv">交易引擎 × 图谱双层</div>
+      <p class="kd">FSCM-CR / BIS / GTS 管实时硬拦截与仿真算分；BDC + HANA KG 管跨系统语义与 Joule 推理。</p>
+    </div>
+    <div class="kpi k4">
+      <div class="kl">Sayari 真实定位</div>
+      <div class="kv">外部主体情报外挂</div>
+      <p class="kd">无内部销售单据模块；专攻 100+ 风险因子（Seed/Network/PSA）与 50% Rule 股权穿透。</p>
+    </div>
+  </div>
+
+  <!-- Master Dynamic Architecture Diagram -->
+  <section id="sec-arch">
+    <div class="svg-stage">
+      <div class="svg-head">
+        <div class="svg-title">
+          <span>动态参考架构 · 内部四单据本体 × 外部实体图谱 × 双轨风控执行闭环</span>
+          <span class="badge b-blue">内联动态 SVG</span>
+        </div>
+        <div class="svg-legend">
+          <span><i class="lg-dot" style="background:#1D4ED8"></i>本体对象与外部外挂</span>
+          <span><i class="lg-dot" style="background:#047857"></i>确定性指标与硬拦截</span>
+          <span><i class="lg-dot" style="background:#6D28D9"></i>AI 软风险推理</span>
+          <span><i class="lg-dot" style="background:#B45309"></i>置信度闸门与审批写回</span>
+        </div>
+      </div>
+      <div class="svg-box">
+        <svg class="dyn" viewBox="0 0 1160 400" role="img" aria-label="AI辅助销售风控四层本体参考架构动态图">
+          <defs>
+            <pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ECEAE2" stroke-width="0.8"/>
+            </pattern>
+            <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#1D4ED8"/>
+            </marker>
+            <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#047857"/>
+            </marker>
+            <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#6D28D9"/>
+            </marker>
+            <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,1 L9,5 L0,9 z" fill="#B45309"/>
+            </marker>
+          </defs>
+          <rect width="1160" height="400" fill="url(#gGrid)"/>
+
+          <!-- Layer 1 Band -->
+          <rect x="18" y="16" width="1124" height="92" rx="12" fill="#EFF6FF" fill-opacity="0.65" stroke="#BFDBFE"/>
+          <text x="32" y="37" font-size="11.5" font-weight="800" fill="#1D4ED8">LAYER 1 · 领域本体对象层（内部四单据血缘链 + 外部主体外挂）</text>
+
+          <rect x="34" y="48" width="150" height="46" rx="9" fill="#fff" stroke="#1D4ED8" stroke-width="1.5" class="pulse-a"/>
+          <text x="109" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">Opportunity 商机</text>
+          <text x="109" y="84" text-anchor="middle" font-size="10.5" fill="#71717A">客户 / 金额 / 行业 / 阶段</text>
+
+          <rect x="216" y="48" width="156" height="46" rx="9" fill="#fff" stroke="#1D4ED8" stroke-width="1.5" class="pulse-b"/>
+          <text x="294" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">Quotation 报价单</text>
+          <text x="294" y="84" text-anchor="middle" font-size="10.5" fill="#71717A">折扣 / 毛利 / 账期 / 条款</text>
+
+          <rect x="404" y="48" width="176" height="46" rx="9" fill="#fff" stroke="#1D4ED8" stroke-width="1.5" class="pulse-c"/>
+          <text x="492" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">CommercialApproval</text>
+          <text x="492" y="84" text-anchor="middle" font-size="10.5" fill="#71717A">特批理由 / 非标附件 / 审批链</text>
+
+          <rect x="612" y="48" width="160" height="46" rx="9" fill="#fff" stroke="#1D4ED8" stroke-width="1.5" class="pulse-a"/>
+          <text x="692" y="68" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">SalesOrder 订单</text>
+          <text x="692" y="84" text-anchor="middle" font-size="10.5" fill="#71717A">信用敞口 / 交货 / 应收 AR</text>
+
+          <!-- External Entity Attachment -->
+          <rect x="822" y="44" width="302" height="54" rx="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="973" y="65" text-anchor="middle" font-size="12.5" font-weight="800" fill="#6D28D9">外部主体图谱外挂（Sayari / 工商图谱）</text>
+          <text x="973" y="83" text-anchor="middle" font-size="10.5" fill="#52525B">挂载 Customer.entity_id · 股权穿透 / 50% Rule / 壳公司</text>
+
+          <!-- Links between 4 docs -->
+          <path id="pDocs" d="M 184 71 L 216 71 M 372 71 L 404 71 M 580 71 L 612 71" fill="none" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arrB)"/>
+          <path id="pChain" d="M 109 71 L 692 71" fill="none" stroke="none"/>
+          <circle r="3.6" fill="#1D4ED8"><animateMotion dur="3.6s" repeatCount="indefinite"><mpath href="#pChain"/></animateMotion></circle>
+          <path id="pExt" d="M 822 71 L 774 71" fill="none" stroke="#6D28D9" stroke-width="1.6" class="flow-dash" marker-end="url(#arrP)"/>
+
+          <!-- Layer 2 Band -->
+          <rect x="18" y="128" width="1124" height="72" rx="12" fill="#ECFDF5" fill-opacity="0.72" stroke="#A7F3D0"/>
+          <text x="32" y="149" font-size="11.5" font-weight="800" fill="#047857">LAYER 2 · 确定性语义指标层（Functions / SQL / PQL / BIS 0–100 标准化分 · 零 LLM 幻觉）</text>
+          <rect x="34" y="159" width="256" height="30" rx="7" fill="#fff" stroke="#A7F3D0"/>
+          <text x="162" y="178" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">信用敞口占用率 &amp; 集团合并敞口</text>
+          <rect x="308" y="159" width="256" height="30" rx="7" fill="#fff" stroke="#A7F3D0"/>
+          <text x="436" y="178" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">报价毛利 / 折扣偏离度 &amp; 账期超标</text>
+          <rect x="582" y="159" width="256" height="30" rx="7" fill="#fff" stroke="#A7F3D0"/>
+          <text x="710" y="178" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">拆单频次 / 阈值贴线异常统计</text>
+          <rect x="856" y="159" width="268" height="30" rx="7" fill="#fff" stroke="#A7F3D0"/>
+          <text x="990" y="178" text-anchor="middle" font-size="11.5" font-weight="600" fill="#065F46">Seed / Network(hops) / PSA 风险因子</text>
+
+          <!-- Down arrows L1 -> L2 -->
+          <path id="p12a" d="M 294 94 L 294 128" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#arrG)"/>
+          <path id="p12b" d="M 692 94 L 692 128" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#arrG)"/>
+          <path id="p12c" d="M 973 98 L 973 128" fill="none" stroke="#6D28D9" stroke-width="1.6" marker-end="url(#arrP)"/>
+
+          <!-- Layer 3: Dual Track Rules -->
+          <rect x="18" y="220" width="548" height="84" rx="12" fill="#FFFFFF" stroke="#047857" stroke-width="1.6"/>
+          <rect x="30" y="230" width="108" height="20" rx="10" fill="#047857"/>
+          <text x="84" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">硬红线同步引擎</text>
+          <text x="148" y="244" font-size="12.5" font-weight="800" fill="#18181B">确定性规则拦截（BRFplus / BIS / Action Rules）</text>
+          <text x="32" y="268" font-size="11.5" fill="#3F3F46">• 信用额度超限、制裁/50% Rule 命中、越权低价 → 毫秒级同步冻结并生成决策单</text>
+          <text x="32" y="288" font-size="11.5" fill="#3F3F46">• 策略路由 + 加权得分 ∑(Result/100 × Weight) + 历史单据仿真校准（Calibration）</text>
+
+          <rect x="594" y="220" width="548" height="84" rx="12" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.6"/>
+          <rect x="606" y="230" width="114" height="20" rx="10" fill="#6D28D9"/>
+          <text x="663" y="244" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">AI Agent 软风险</text>
+          <text x="730" y="244" font-size="12.5" font-weight="800" fill="#18181B">非结构化抽取 + 复合模式研判（AIP / Fabric IQ）</text>
+          <text x="608" y="268" font-size="11.5" fill="#3F3F46">• 从商务申请说明/合同附件抽取非标条款回填本体，识别“壳公司+拆单+长账期”组合</text>
+          <text x="608" y="288" font-size="11.5" fill="#3F3F46">• 只读拉取本体指标 + 自然语言规则库 + 关系子图 → 输出带一手证据链的 Proposal</text>
+
+          <path id="p23L" d="M 294 200 L 294 220" fill="none" stroke="#047857" stroke-width="1.6" marker-end="url(#arrG)"/>
+          <path id="p23R" d="M 868 200 L 868 220" fill="none" stroke="#6D28D9" stroke-width="1.6" marker-end="url(#arrP)"/>
+
+          <!-- Layer 4: Gate + HITL + Eval -->
+          <rect x="18" y="324" width="1124" height="60" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.6"/>
+          <text x="34" y="347" font-size="12" font-weight="800" fill="#B45309">LAYER 4 · 置信度闸门（Confidence Gating）× 分级审批写回 × 离线本体沙箱评测</text>
+          <text x="34" y="369" font-size="11.5" fill="#3F3F46">低风险高置信 → 自动放行  ｜  中风险 → 给出降险建议（如 30% 预付+60天）  ｜  高风险或低置信 → 强制冻结转 Deal Desk/风控官四眼审批并写入不可篡改审计库</text>
+
+          <path id="p34L" d="M 294 304 L 294 324" fill="none" stroke="#B45309" stroke-width="1.6" marker-end="url(#arrA)"/>
+          <path id="p34R" d="M 868 304 L 868 324" fill="none" stroke="#B45309" stroke-width="1.6" marker-end="url(#arrA)"/>
+
+          <!-- Animated feedback loop right edge -->
+          <path id="pBack" d="M 1142 354 C 1156 354, 1156 60, 1142 60" fill="none" stroke="#B45309" stroke-width="1.4" class="flow-dash"/>
+          <circle r="3.4" fill="#B45309"><animateMotion dur="4.2s" repeatCount="indefinite"><mpath href="#pBack"/></animateMotion></circle>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 1: Industry Landscape -->
+  <section id="sec-landscape">
+    <div class="sec-head">
+      <h2><span class="sn">01</span>业界本体风控实现谱系：8 家代表厂商横向解剖</h2>
+      <span class="sec-sub">点击下方范式标签即时筛选，明确区分「真操作本体」「语义图谱分层」与「外部实体外挂」</span>
+    </div>
+
+    <div class="filter-bar" id="vendorFilter">
+      <button class="fbtn on" data-f="all">全部厂商（8）</button>
+      <button class="fbtn" data-f="op">① 操作本体闭环型（Palantir）</button>
+      <button class="fbtn" data-f="ocpm">② 流程对象图谱型（Celonis）</button>
+      <button class="fbtn" data-f="dual">③ 语义本体 × 交易规则双层型（SAP / Salesforce / Fabric IQ）</button>
+      <button class="fbtn" data-f="ext">④ 外部实体关系图谱型（Sayari / Quantexa）</button>
+      <button class="fbtn" data-f="cn">国内参考（金蝶 / 用友）</button>
+    </div>
+
+    <div class="tbl-wrap">
+      <table id="vendorTable">
+        <thead>
+          <tr>
+            <th style="width:155px">厂商与核心产品</th>
+            <th style="width:120px">所属范式</th>
+            <th style="width:230px">本体 / 对象层承载什么</th>
+            <th style="width:210px">风险指标如何计算</th>
+            <th style="width:240px">风险规则与 AI 接入方式</th>
+            <th style="width:110px">四单据贴合度</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-cat="op">
+            <td><span class="vname">Palantir</span><span class="vsub">Foundry Ontology + AIP Logic + Automate</span></td>
+            <td><span class="badge b-blue">操作本体闭环</span></td>
+            <td>任意单据（商机/报价/商务申请/订单/合同）建为 Object Types + Links + Function-backed 衍生属性 <span class="badge b-off">官方公开</span></td>
+            <td>TypeScript / Python <code>Functions on Objects</code> 确定性计算敞口、毛利与合规红线</td>
+            <td>硬规则写在 <code>Action Type Rules</code>（含 Submission Criteria）；LLM 在 <code>AIP Logic</code> 抽附件/汇证据，由 <code>Automate</code> 触发，<code>AIP Evals</code> 沙箱回归</td>
+            <td><span class="stars">★★★★★</span><br><span class="vsub">最贴合自建闭环</span></td>
+          </tr>
+          <tr data-cat="ocpm">
+            <td><span class="vname">Celonis</span><span class="vsub">PI Graph (OCDM) + AI Credit Blocks Manager</span></td>
+            <td><span class="badge b-off">流程对象图谱</span></td>
+            <td>原生对象 <code>O_CELONIS_SALESORDER</code>、客户账户、发票、信用冻结与事件关系；支持 Augmented Attributes 回写 <span class="badge b-off">官方公开</span></td>
+            <td>Knowledge Model 中用 <code>PQL</code> 定义计算属性（<code>CreditValue</code> 等）与可复用风险 KPI</td>
+            <td><code>AI Credit Blocks Manager</code> 与 <code>Payment Terms Optimizer</code> 结合 Action Flows + AI Agent 自动评估冻结订单并放行或升级</td>
+            <td><span class="stars">★★★★☆</span><br><span class="vsub">订单强 / 前端弱</span></td>
+          </tr>
+          <tr data-cat="dual">
+            <td><span class="vname">SAP</span><span class="vsub">S/4HANA FSCM-CR + BIS + GTS + BDC KG</span></td>
+            <td><span class="badge b-self">双层解耦</span></td>
+            <td>上层由 ODM + BDC Data Products（<code>ORD+CSN</code>）+ HANA Knowledge Graph（<code>.ttl</code>）建 Q2C 跨系统语义地图 <span class="badge b-off">官方公开</span></td>
+            <td>S/4HANA 实时累算 <code>120/130</code> 信用敞口；BIS 原子规则输出 0–100 标准化分并加权求和</td>
+            <td>同步拦截走 FSCM-CR / BRFplus / BIS / GTS；AI 推理走 Knowledge Graph + Joule（合规工单辅助裁定自报减 80% 人工 <span class="badge b-self">企业自报</span>）</td>
+            <td><span class="stars">★★★★☆</span><br><span class="vsub">交易标杆 / 本体分层</span></td>
+          </tr>
+          <tr data-cat="dual">
+            <td><span class="vname">Salesforce</span><span class="vsub">Data Cloud + 双层本体 + Agentforce</span></td>
+            <td><span class="badge b-self">双层解耦</span></td>
+            <td>官方提出「描述性本体（定义商机/风控规则与护栏）+ 结构性本体（映射 Data Cloud 物理对象）」双层架构 <span class="badge b-off">官方公开</span></td>
+            <td>Decision Matrices &amp; Expression Sets 确定性计算客户与交易风险等级</td>
+            <td>Agentforce 读取描述性本体护栏与决策矩阵结果，原生承载 <code>Opportunity / Account / Quote</code> 审批流</td>
+            <td><span class="stars">★★★★☆</span><br><span class="vsub">原生 CRM 前端强</span></td>
+          </tr>
+          <tr data-cat="dual">
+            <td><span class="vname">Microsoft Fabric IQ</span><span class="vsub">Fabric IQ Ontology (2026 Preview)</span></td>
+            <td><span class="badge b-self">双层解耦</span></td>
+            <td>业务实体（如 <code>Sale</code>）直接绑定语义模型并声明实体、属性与跨表关系 <span class="badge b-off">官方公开</span></td>
+            <td>直接复用 Semantic Model <code>DAX Measures</code> 计算指标，避免指标口径分裂</td>
+            <td>支持在本体内用<strong>自然语言写 Business Rules</strong>，AI Agent 通过 MCP <code>list_ontology_rules</code> 只读拉取；<strong>本体本身不执行规则</strong></td>
+            <td><span class="stars">★★★☆☆</span><br><span class="vsub">软规则库绝佳参考</span></td>
+          </tr>
+          <tr data-cat="ext">
+            <td><span class="vname">Sayari</span><span class="vsub">World Model + Risk Factors API + Agent Composer</span></td>
+            <td><span class="badge b-eng">外部实体图谱</span></td>
+            <td>全球法人、自然人、股权、贸易、制裁与政府合同本体；<strong>不含内部销售单据</strong> <span class="badge b-off">官方公开</span></td>
+            <td>100+ 结构化 <code>Risk Factors</code>，按 Seed（布尔）、Network（跳数）、PSA 三机制计算</td>
+            <td>通过 REST API / Webhook 与 25+ Skills + <code>Confidence Gating</code> + <code>MentisDB</code> 审计链嵌入客户准入与订单审查</td>
+            <td><span class="stars">★★☆☆☆</span><br><span class="vsub">外部交易对手最强外挂</span></td>
+          </tr>
+          <tr data-cat="ext">
+            <td><span class="vname">Quantexa</span><span class="vsub">Decision Intelligence / Contextual ER</span></td>
+            <td><span class="badge b-eng">外部实体图谱</span></td>
+            <td>动态实体解析（Dynamic ER）跨销售、法务与信用数据构建交易对手 Ego-Graph 网络 <span class="badge b-off">官方公开</span></td>
+            <td>联合 Moody's 外部数据在网络图谱上计算关联方与集团风险评分</td>
+            <td>面向大客户 / 金融 B2B 信用准入与持续监控，输出带上下文网络证据的告警</td>
+            <td><span class="stars">★★★☆☆</span><br><span class="vsub">偏大客户与金融</span></td>
+          </tr>
+          <tr data-cat="cn">
+            <td><span class="vname">金蝶云·星空 / 用友 BIP</span><span class="vsub">报价/合同审查智能体 · YonAI 客户风险监控</span></td>
+            <td><span class="badge b-self">业财联动+规则</span></td>
+            <td>ERP 内部信用额度、应收账款、BOM 成本与合同/报价单业财数据联动，未公开独立通用本体层 <span class="badge b-self">企业自报</span></td>
+            <td>结合 ERP 信用额度、逾期应收与成本底线规则库算分</td>
+            <td>智能体读取审查规则库输出高/中/低风险分级，贴合本土 ERP 业财流程</td>
+            <td><span class="stars">★★★☆☆</span><br><span class="vsub">本土业财参考</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 2: SAP Deep Dive -->
+  <section id="sec-sap">
+    <div class="sec-head">
+      <h2><span class="sn">02</span>重点深拆（一）：SAP 有没有本体销售风控模块？真实实现如何？</h2>
+      <span class="sec-sub">结论：有全球最成熟的销售单据风控三驾马车，也有 2026 Knowledge Graph，但两者「分层协同」</span>
+    </div>
+
+    <div class="svg-stage">
+      <div class="svg-head">
+        <div class="svg-title"><span>SAP 双层分离架构动态图 · 语义本体层（Contextualize &amp; Reason）× 交易硬拦截层（Execute）</span></div>
+        <div class="svg-legend">
+          <span><i class="lg-dot" style="background:#6D28D9"></i>上层：BDC + HANA Knowledge Graph</span>
+          <span><i class="lg-dot" style="background:#1D4ED8"></i>下层：S/4HANA FSCM-CR / BIS / GTS</span>
+        </div>
+      </div>
+      <div class="svg-box">
+        <svg class="dyn" viewBox="0 0 1160 286" role="img" aria-label="SAP双层销售风控与知识图谱架构图">
+          <rect width="1160" height="286" fill="url(#gGrid)"/>
+
+          <!-- Top Semantic Layer -->
+          <rect x="20" y="16" width="1120" height="104" rx="12" fill="#F5F3FF" stroke="#DDD6FE"/>
+          <text x="36" y="37" font-size="11.5" font-weight="800" fill="#6D28D9">上层 · 2026 语义本体与 AI 推理底座（负责跨系统上下文策展与异常归因，不替代实时同步拦截）</text>
+
+          <rect x="36" y="48" width="240" height="58" rx="9" fill="#fff" stroke="#6D28D9" stroke-width="1.4"/>
+          <text x="156" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">SAP ODM + BDC Data Products</text>
+          <text x="156" y="88" text-anchor="middle" font-size="10.5" fill="#71717A">ORD 元信息 + CSN 主外键关系预打包</text>
+
+          <rect x="320" y="48" width="290" height="58" rx="9" fill="#fff" stroke="#6D28D9" stroke-width="1.5" class="pulse-b"/>
+          <text x="465" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">HANA Cloud Knowledge Graph</text>
+          <text x="465" y="88" text-anchor="middle" font-size="10.5" fill="#71717A">bdc_dp_ontology.ttl + instances.ttl · SPARQL</text>
+
+          <rect x="654" y="48" width="220" height="58" rx="9" fill="#fff" stroke="#6D28D9" stroke-width="1.4"/>
+          <text x="764" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">BDC Ontology Manager</text>
+          <text x="764" y="88" text-anchor="middle" font-size="10.5" fill="#71717A">自定义领域风控概念 · 桥接非 SAP</text>
+
+          <rect x="916" y="48" width="206" height="58" rx="9" fill="#6D28D9"/>
+          <text x="1019" y="70" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">Joule / AI Agents</text>
+          <text x="1019" y="88" text-anchor="middle" font-size="10.5" fill="#E9D5FF">跨销售×采购×财务上下文推理</text>
+
+          <path d="M 276 77 L 320 77 M 610 77 L 654 77 M 874 77 L 916 77" fill="none" stroke="#6D28D9" stroke-width="1.8" marker-end="url(#arrP)"/>
+          <path id="sapTopFlow" d="M 276 77 L 916 77" fill="none" stroke="none"/>
+          <circle r="3.5" fill="#6D28D9"><animateMotion dur="3.4s" repeatCount="indefinite"><mpath href="#sapTopFlow"/></animateMotion></circle>
+
+          <!-- Divider / Bridge -->
+          <path d="M 210 156 L 210 122 M 580 156 L 580 122 M 960 156 L 960 122" fill="none" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 4"/>
+          <rect x="438" y="128" width="284" height="22" rx="11" fill="#FFFBEB" stroke="#FDE68A"/>
+          <text x="580" y="143" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">分层协同：数据产品虚拟表映射 · 拦截规则不下沉图谱</text>
+
+          <!-- Bottom Transaction Layer -->
+          <rect x="20" y="158" width="1120" height="112" rx="12" fill="#EFF6FF" stroke="#BFDBFE"/>
+          <text x="36" y="179" font-size="11.5" font-weight="800" fill="#1D4ED8">下层 · 生产级交易单据风控三驾马车（运行在 CDS View / 关系表 / SQLScript / BRFplus，毫秒级同步拦截）</text>
+
+          <rect x="36" y="190" width="340" height="68" rx="10" fill="#fff" stroke="#1D4ED8" stroke-width="1.5" class="pulse-a"/>
+          <text x="50" y="211" font-size="13" font-weight="800" fill="#1D4ED8">1. S/4HANA Credit Mgmt (FSCM-CR)</text>
+          <text x="50" y="229" font-size="11" fill="#3F3F46">覆盖 Solution Quotation / Sales Order · 120/130 敞口累算</text>
+          <text x="50" y="246" font-size="11" fill="#71717A">BRFplus 算信用分/议价区间 · 超限硬冻结并生成 DCD</text>
+
+          <rect x="398" y="190" width="364" height="68" rx="10" fill="#fff" stroke="#047857" stroke-width="1.5" class="pulse-c"/>
+          <text x="412" y="211" font-size="13" font-weight="800" fill="#047857">2. Business Integrity Screening (BIS)</text>
+          <text x="412" y="229" font-size="11" fill="#3F3F46">Object Type → Method(0–100) → 加权 Strategy 评分</text>
+          <text x="412" y="246" font-size="11" fill="#71717A">Active/Inactive 版本控制 + 历史单据仿真 Calibration</text>
+
+          <rect x="784" y="190" width="338" height="68" rx="10" fill="#fff" stroke="#B45309" stroke-width="1.5"/>
+          <text x="798" y="211" font-size="13" font-weight="800" fill="#B45309">3. GTS + Risk &amp; Assurance Mgmt</text>
+          <text x="798" y="229" font-size="11" fill="#3F3F46">下单自动发 GTS 做 SPL 制裁与出口管制同步拦截</text>
+          <text x="798" y="246" font-size="11" fill="#71717A">Joule 判例预测辅助裁定（官方自报减最高 80% 人工）</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Interactive SAP Module Tabs -->
+    <div class="subtabs" id="sapTabs">
+      <button class="stab on" data-t="sap-fscm">FSCM-CR 实时信用与报价校验</button>
+      <button class="stab" data-t="sap-bis">BIS 三层规则评分 + 历史仿真（最值得借鉴）</button>
+      <button class="stab" data-t="sap-gts">GTS 制裁拦截 &amp; Joule 辅助裁定</button>
+      <button class="stab" data-t="sap-kg">BDC Knowledge Graph 语义本体边界</button>
+    </div>
+
+    <div class="card spanel on" id="sap-fscm">
+      <h3>S/4HANA Credit Management（FIN-FSCM-CR）+ BRFplus <span class="badge b-off">官方公开</span></h3>
+      <div class="grid2">
+        <div>
+          <p><strong>承载的单据对象与属性：</strong>在 S/4HANA 标准 CDS View（如 <code>I_CrdtDcsnVersusSlsOrdC</code>）中，显式关联 <code>SalesOrder</code>、<code>Solution Quotation</code>、<code>BusinessPartner</code>、<code>CreditSegment</code>、<code>CreditRiskClass</code>、<code>CreditLimit</code> 与 <code>CreditExposure</code>。</p>
+          <p><strong>敞口累算与硬拦截：</strong>报价单接受/自动释放行项目及订单保存时，按 Exposure Category <code>120</code>（一次性）与 <code>130</code>（订阅）自动累算「未清订单 + 待开票交货 + 未清应收」。超限立即打上 <strong>Credit Block</strong> 并生成 <strong>Documented Credit Decision（DCD）</strong> 转 Credit Controller 审核。</p>
+        </div>
+        <div>
+          <p><strong>BRFplus 公式与决策表：</strong>客户信用分、Risk Class、自动授信额度（结合近 3 月销售额 <code>ZSALE_H_3M</code>、抵押 <code>COLLATERALS</code>、风险系数 <code>RISK_ADJUSTMENT</code>）以及 CRM 报价议价区间（<code>CRM_FS_BCQ_RS_NEGO_RANGE</code>）全部通过 BRFplus 决策表配置化计算。</p>
+          <div class="callout blue"><strong>对译哥团队的启示：</strong>报价单与订单的敞口校验、价格议价底线必须走确定性公式与决策单闭环（类似 <code>DCD</code>），才能保证财务可审计。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card spanel" id="sap-bis">
+      <h3>SAP Business Integrity Screening（BIS）—— 教科书级单据规则抽象 <span class="badge b-off">官方公开</span></h3>
+      <div class="grid2">
+        <div>
+          <p>BIS 把任意单据风控拆解为清晰的三层配置抽象，非常适合让风控 BA 直接维护：</p>
+          <ul>
+            <li><strong>Detection Object Type（检测对象类型）</strong>：定义被检业务单据及用于策略路由的 Selection Parameters（如销售组织、单据类型、客户等级）。</li>
+            <li><strong>Detection Method（原子规则）</strong>：每条 SQLScript / 指标规则对单据输出 <strong>0–100 标准化整数分</strong>。</li>
+            <li><strong>Detection Strategy（加权策略）</strong>：同参数内 OR、跨参数 AND 自动路由策略，按公式计算总分：<code>Risk Score = ∑ (DetectionResult / 100 × Weight)</code>，超阈值触发风控告警。</li>
+          </ul>
+        </div>
+        <div>
+          <p><strong>版本管理 + 历史仿真校准（Calibration）：</strong></p>
+          <p>生产态 <code>Active</code> 策略禁止直接修改，编辑会自动生成 <code>Inactive</code> 草案版本；风控 BA 可在上线前直接拿<strong>历史真实单据跑仿真</strong>，实时预览调整权重/阈值后的告警量与拦截率变化，确认无误后再切换上线。</p>
+          <div class="callout green"><strong>极高复用价值：</strong>译哥自建销售风控本体时，直接把「0–100 标准化原子指标 + 按组织路由的加权策略 + 历史单据仿真」做成本体规则层标配！</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card spanel" id="sap-gts">
+      <h3>SAP Global Trade Services（GTS）+ Risk &amp; Assurance Management + Joule <span class="badge b-off">官方公开</span></h3>
+      <p>创建销售单据（Sales Document / Sales Order）时，S/4HANA 自动将客户、收货方与物料同步发送至 GTS 执行 <strong>SPL（Sanctioned Party List）制裁名单筛查</strong>与出口管制检查；未通过则直接阻断后续交货与第三方采购，直至合规官放行。</p>
+      <p>在合规工单处置侧，<strong>Joule Compliance Issue Decision Support</strong> 基于历史合规判例预测本次工单裁定倾向并支持渐进式自动裁定（SAP 官方披露可减少最高 <strong>80%</strong> 人工裁定工作量 <span class="badge b-self">企业自报</span>）。</p>
+    </div>
+
+    <div class="card spanel" id="sap-kg">
+      <h3>SAP Knowledge Graph（BDC + ODM + HANA Cloud）真实边界 <span class="badge b-off">官方公开</span> <span class="badge b-unv">未公开/未证实</span></h3>
+      <p>位于 SAP Business AI 技术栈中层的 <strong>“Contextualize &amp; Reason”</strong>：Data Products 以 <code>ORD + CSN</code> 封装 <code>Quotation → SalesOrder → ScheduleLine → Delivery → Invoice</code> 内部关联；HANA Cloud Knowledge Graph Engine 将结构导出为 <code>bdc_dp_ontology.ttl</code>（Schema）与 <code>bdc_dp_instances.ttl</code>（实例），并支持 QRC4 2025 的 <code>RDF_GRAPH_FROM_GRAPH_WORKSPACE</code> 图谱转换，供 Joule 用 SPARQL 做跨模块上下文推理。</p>
+      <div class="callout red"><strong>边界核实：</strong>截至 2026 年 12 月，尚未查到 SAP 官方公开「直接在 Knowledge Graph 内置编写销售单据实时拦截规则以替代 FSCM-CR / BIS / GTS」的能力（<span class="badge b-unv">未公开/未证实</span>）。它定位是 AI 上下文地图，而非事务级同步拦截器。</div>
+    </div>
+  </section>
+
+  <!-- Section 3: Sayari Deep Dive -->
+  <section id="sec-sayari">
+    <div class="sec-head">
+      <h2><span class="sn">03</span>重点深拆（二）：Sayari 有没有销售单据风控模块？本体怎么算风险？</h2>
+      <span class="sec-sub">结论：无内部销售单据模块，却是业界「本体定义结构化风险因子 + 多跳传导」教科书范本</span>
+    </div>
+
+    <div class="svg-stage">
+      <div class="svg-head">
+        <div class="svg-title"><span>Sayari 三重本体风险计算与传导机制动态图（Seed × Network 多跳 × PSA 归并）</span></div>
+        <div class="svg-legend">
+          <span><i class="lg-dot" style="background:#BE123C"></i>Seed 直接命中</span>
+          <span><i class="lg-dot" style="background:#1D4ED8"></i>Network 配置化多跳穿透（50% Rule）</span>
+          <span><i class="lg-dot" style="background:#B45309"></i>PSA 疑似同一实体隔离传导</span>
+        </div>
+      </div>
+      <div class="svg-box">
+        <svg class="dyn" viewBox="0 0 1160 270" role="img" aria-label="Sayari三类本体风险因子传导动态图">
+          <rect width="1160" height="270" fill="url(#gGrid)"/>
+
+          <!-- Left: Seed Risk -->
+          <rect x="20" y="20" width="320" height="230" rx="12" fill="#FFF1F2" fill-opacity="0.6" stroke="#FECDD3"/>
+          <text x="36" y="44" font-size="12.5" font-weight="800" fill="#BE123C">① Seed Risk（种子直接命中 · Boolean）</text>
+          <rect x="38" y="64" width="284" height="58" rx="9" fill="#fff" stroke="#BE123C" stroke-width="1.5" class="pulse-a"/>
+          <text x="180" y="87" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">客户主体直击权威风险源 / 结构特征</text>
+          <text x="180" y="106" text-anchor="middle" font-size="10.5" fill="#71717A">40+ 制裁名单 · 执法记录 · mass_business_registration</text>
+          <rect x="38" y="142" width="284" height="88" rx="9" fill="#fff" stroke="#E4E4E7"/>
+          <text x="52" y="164" font-size="11.5" font-weight="700" fill="#18181B">统一输出 Schema（100+ Risk Factors）</text>
+          <text x="52" y="184" font-size="10.8" font-family="ui-monospace,monospace" fill="#BE123C">"value": true, "level": "critical"</text>
+          <text x="52" y="202" font-size="10.8" font-family="ui-monospace,monospace" fill="#52525B">"metadata": { "source": ["OFAC/工商"] }</text>
+          <text x="52" y="220" font-size="10.5" fill="#71717A">每条判定绑定一手源文档，零黑盒</text>
+
+          <!-- Middle: Network Risk -->
+          <rect x="360" y="20" width="460" height="230" rx="12" fill="#EFF6FF" fill-opacity="0.6" stroke="#BFDBFE"/>
+          <text x="376" y="44" font-size="12.5" font-weight="800" fill="#1D4ED8">② Network Risk（配置化多跳图遍历 · Hops 跳数）</text>
+
+          <rect x="378" y="78" width="116" height="52" rx="9" fill="#fff" stroke="#1D4ED8" stroke-width="1.5"/>
+          <text x="436" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#18181B">签约客户 A</text>
+          <text x="436" y="118" text-anchor="middle" font-size="10" fill="#71717A">报价/订单买方</text>
+
+          <rect x="536" y="78" width="114" height="52" rx="9" fill="#fff" stroke="#1D4ED8" stroke-width="1.4"/>
+          <text x="593" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#18181B">控股母公司 B</text>
+          <text x="593" y="118" text-anchor="middle" font-size="10" fill="#1D4ED8">持股 55% (1 hop)</text>
+
+          <rect x="692" y="78" width="112" height="52" rx="9" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.6" class="pulse-b"/>
+          <text x="748" y="101" text-anchor="middle" font-size="12" font-weight="700" fill="#BE123C">受制裁实控 C</text>
+          <text x="748" y="118" text-anchor="middle" font-size="10" fill="#BE123C">OFAC 50% Rule</text>
+
+          <path id="netPath" d="M 494 104 L 536 104 M 650 104 L 692 104" fill="none" stroke="#1D4ED8" stroke-width="1.8" marker-end="url(#arrB)"/>
+          <path id="netAnim" d="M 436 104 L 748 104" fill="none" stroke="none"/>
+          <circle r="3.8" fill="#1D4ED8"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#netAnim"/></animateMotion></circle>
+
+          <rect x="378" y="150" width="426" height="80" rx="9" fill="#fff" stroke="#BFDBFE"/>
+          <text x="392" y="171" font-size="11.5" font-weight="700" fill="#1D4ED8">规则参数直接声明在本体端点（GET /v1/ontology）</text>
+          <text x="392" y="190" font-size="10.8" font-family="ui-monospace,monospace" fill="#18181B">max_depth: 2 | relationships: [subsidiary_of, has_owner...]</text>
+          <text x="392" y="208" font-size="10.8" font-family="ui-monospace,monospace" fill="#047857">GET /v1/traversal/:id → 返回最短跳数 value: 2 + 路径证据链</text>
+
+          <!-- Right: PSA Risk -->
+          <rect x="840" y="20" width="300" height="230" rx="12" fill="#FFFBEB" fill-opacity="0.7" stroke="#FDE68A"/>
+          <text x="856" y="44" font-size="12.5" font-weight="800" fill="#B45309">③ PSA Risk（疑似同一实体传导）</text>
+
+          <rect x="860" y="72" width="118" height="46" rx="9" fill="#fff" stroke="#B45309" stroke-width="1.5"/>
+          <text x="919" y="93" text-anchor="middle" font-size="11.5" font-weight="700" fill="#18181B">客户拼写变体 X</text>
+          <text x="919" y="109" text-anchor="middle" font-size="10" fill="#71717A">新注册/不同语种</text>
+
+          <rect x="1004" y="72" width="116" height="46" rx="9" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.4"/>
+          <text x="1062" y="93" text-anchor="middle" font-size="11.5" font-weight="700" fill="#BE123C">涉险主体 X'</text>
+          <text x="1062" y="109" text-anchor="middle" font-size="10" fill="#BE123C">同地址/同高管</text>
+
+          <path d="M 978 95 L 1004 95" fill="none" stroke="#B45309" stroke-width="1.8" class="flow-dash"/>
+
+          <rect x="860" y="142" width="260" height="88" rx="9" fill="#fff" stroke="#FDE68A"/>
+          <text x="874" y="164" font-size="11.5" font-weight="700" fill="#B45309">隔离态传导 · 防换壳绕过</text>
+          <text x="874" y="184" font-size="11" fill="#3F3F46">• 不强行合并污染主图谱</text>
+          <text x="874" y="202" font-size="11" fill="#3F3F46">• 组内自动传导 PSA 风险标记</text>
+          <text x="874" y="220" font-size="11" fill="#3F3F46">• 交由合规官 / 置信度闸门人工裁定</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>如何嵌入四单据销售风控链路？（3 步 REST API + Agent Composer）</h3>
+        <p>Sayari 官方原生连接器目前只覆盖 <strong>ServiceNow GRC、Archer、Tookitaki、Avert、Snowflake</strong>（<strong>无原生 SAP/CRM 销售单据模块</strong> <span class="badge b-off">官方公开</span>）。嵌入商机/报价/订单审查的标准三步法：</p>
+        <pre><span class="c">// 商机立项 / 报价审批 / 下单前通过 Webhook 触发</span>
+<span class="n">1.</span> <span class="k">POST</span> <span class="s">/v1/resolution</span>        <span class="c">→ 客户名+地址+国家映射唯一 entity_id</span>
+<span class="n">2.</span> <span class="k">GET</span>  <span class="s">/v1/entity/:id</span>        <span class="c">→ 拉取 Seed/Network/PSA 风险因子与源文档</span>
+<span class="n">3.</span> <span class="k">GET</span>  <span class="s">/v1/traversal/:id</span>     <span class="c">→ 高危单据展开完整股权与贸易控制链</span></pre>
+        <p style="margin-top:10px;font-size:13.5px;"><strong>AI Agent 护栏：</strong>Sayari Agent Composer 编排 25+ 版本化 Skills（<code>Entity Resolution → UBO Deep Trace → Network Sanctions Scan → Export Control</code>），每个 Skill 必经 <strong>Confidence Gating（置信度闸门）</strong>，低于阈值强制转人工复核，全链路写入 SHA-256 签名的 <strong>MentisDB</strong> 仅追加审计库。</p>
+      </div>
+      <div class="card">
+        <h3>本体实体边界与商业落地注意点</h3>
+        <p><strong>本体实体范围（<code>GET /v1/ontology</code>）：</strong>仅建模全球外部商业世界实体（<code>Company</code>、<code>Person</code>、<code>Contract</code> 政府采购合同、<code>Shipment</code>、<code>Transaction</code>、<code>Security</code>），覆盖 5.5 亿+企业与 120 亿+一手记录（<span class="badge b-self">企业自报</span>），<strong>不管理内部报价折扣、毛利红线或商务审批流</strong>。</p>
+        <div class="callout">
+          <strong>商业采购踩坑提醒（汽车安全大客户案例 <span class="badge b-self">企业自报</span>）：</strong>
+          Sayari 传统的按实体计费（per-entity pricing）在大批量高频交易筛查场景下成本压力显著，该客户最终重新谈判为<strong>按实际用量计费</strong>，并投入定制工程将内部主数据映射到 Sayari 实体模型。国内业务建议同步采用「海外 Sayari + 国内企查查/天眼查」统一 Risk Factor Schema 抽象层。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Interactive Sales Risk Sandbox -->
+  <section id="sec-sandbox">
+    <div class="sec-head">
+      <h2><span class="sn">04</span>交互式单据风控推演沙箱：看四类单据如何走完「本体→指标→双轨规则→闸门」</h2>
+      <span class="sec-sub">点击左侧任意销售单据场景，右侧即时演算确定性得分、AI 研判与审批动作（示例推演）</span>
+    </div>
+
+    <div class="sim-grid">
+      <div id="simList">
+        <button class="sim-btn on" data-s="opp">
+          <div class="st"><span>① 业务机会 Opportunity</span><span class="badge b-unv">高危 · 拦截</span></div>
+          <div class="sd">新设海外贸易商首次立项，实控人跨两跳命中 OFAC 50% Rule + 疑似空壳特征</div>
+        </button>
+        <button class="sim-btn" data-s="quote">
+          <div class="st"><span>② 报价单 Quotation</span><span class="badge b-self">中危 · 降险</span></div>
+          <div class="sd">老客户大单要求 72 折（低于 78 折底线）+ 账期从 45 天拉长至 90 天</div>
+        </button>
+        <button class="sim-btn" data-s="approval">
+          <div class="st"><span>③ 商务申请 Approval</span><span class="badge b-eng">复合软风险</span></div>
+          <div class="sd">同一客户 14 天内连续 4 次拆单压在 50 万特批线下方 + 附件藏非标免责条款</div>
+        </button>
+        <button class="sim-btn" data-s="order">
+          <div class="st"><span>④ 销售订单 SalesOrder</span><span class="badge b-unv">红线冻结</span></div>
+          <div class="sd">关联集团子公司合计未清敞口超授信上限 128%，且含 2 笔超期 60 天应收</div>
+        </button>
+      </div>
+
+      <div class="sim-stage" id="simStage"></div>
+    </div>
+  </section>
+
+  <!-- Section 5: 4-Layer Blueprint -->
+  <section id="sec-blueprint">
+    <div class="sec-head">
+      <h2><span class="sn">05</span>给译哥团队自建「AI 辅助销售风控本体」的四层落地蓝图</h2>
+      <span class="sec-sub">融合 Palantir + Celonis + SAP BIS + Sayari + Microsoft Fabric IQ 最佳实践</span>
+    </div>
+
+    <div class="grid4">
+      <div class="arch-card">
+        <div class="arch-num">LAYER 01 · DOMAIN ONTOLOGY</div>
+        <h3>内部单据本体 + 外部主体外挂</h3>
+        <ul>
+          <li>围绕 <code>Account</code> ↔ <code>Opportunity</code> → <code>Quotation</code> → <code>CommercialApproval</code> → <code>SalesOrder</code> → <code>AR/CreditExposure</code> 建统一血缘图谱。</li>
+          <li>绝不把外部工商图谱硬塞进自建库：只在 <code>Customer</code> 挂载外部 <code>entity_id</code> 与标准 Risk Factor Schema。</li>
+        </ul>
+      </div>
+      <div class="arch-card l2">
+        <div class="arch-num">LAYER 02 · METRICS LAYER</div>
+        <h3>确定性衍生指标（零幻觉）</h3>
+        <ul>
+          <li>信用敞口占用率、超期应收占比、毛利/折扣偏离度、拆单频次全部用确定性函数 / SQL / PQL 绑定到对象属性。</li>
+          <li>借鉴 <strong>SAP BIS</strong>：每个原子规则输出 0–100 标准化分，按销售组织/客户等级加权汇总。</li>
+        </ul>
+      </div>
+      <div class="arch-card l3">
+        <div class="arch-num">LAYER 03 · DUAL-TRACK RULES</div>
+        <h3>硬红线引擎 × AI 软风险推理</h3>
+        <ul>
+          <li><strong>硬红线</strong>（授信超限、制裁/50% Rule、越权底价）：结构化规则引擎毫秒级同步拦截并生成决策单。</li>
+          <li><strong>软风险</strong>：AI 抽商务附件非标条款，读取自然语言规则库（参考 Fabric IQ）+ 关系子图识别跨单据复合异常。</li>
+        </ul>
+      </div>
+      <div class="arch-card l4">
+        <div class="arch-num">LAYER 04 · HITL &amp; EVAL</div>
+        <h3>置信度闸门 + 仿真校准 + 审计</h3>
+        <ul>
+          <li>每条评估必输出「风险等级 + 置信度 + 证据链」；低置信或高风险强制转 Deal Desk / 风控官四眼审批并写回本体。</li>
+          <li>上线前用历史单据跑 <strong>Calibration 仿真</strong> 与离线本体沙箱回归，保留不可篡改审计轨迹。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: Verified Primary Sources -->
+  <section id="sec-sources">
+    <div class="sec-head">
+      <h2><span class="sn">06</span>一手权威出处目录（全量核验）</h2>
+      <span class="sec-sub">均来自厂商官方文档、帮助门户与官方技术博客</span>
+    </div>
+    <div class="card">
+      <ol class="src-list">
+        <li><a href="https://palantir.com/docs/foundry/action-types/rules" target="_blank" rel="noopener">Palantir Foundry Action Type Rules</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://palantir.com/docs/foundry/logic/aip-logic-integration-automate/" target="_blank" rel="noopener">Palantir AIP Logic + Automate 触发与本体写回</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://palantir.com/docs/foundry/aip-evals/ontology-edits/" target="_blank" rel="noopener">Palantir AIP Evals 本体沙箱仿真评测</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://docs.celonis.com/en/validating-kpis-for-the-object-centric-ai-credit-blocks-manager-app.html" target="_blank" rel="noopener">Celonis AI Credit Blocks Manager KPI &amp; OCDM</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://docs.celonis.com/en/process-intelligence-graph.html" target="_blank" rel="noopener">Celonis Process Intelligence Graph</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-use-rules" target="_blank" rel="noopener">Microsoft Fabric IQ Ontology Business Rules (Preview)</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://www.salesforce.com/blog/structural-and-descriptive-ontology/" target="_blank" rel="noopener">Salesforce: Descriptive &amp; Structural Ontologies</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/95ad0cb1c441447888d695da7f3fd3d9/77fe5227080d4592a5fc28448eebe912.html" target="_blank" rel="noopener">SAP Help: Quotation &amp; Subscription Order Credit Check</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://help.sap.com/docs/SAP_BUSINESS_INTEGRITY_SCREENING_FOR_SAP_S_4HANA/b6f43004b5bd4c9c919203f9d4a90f29/476b3cbe9c684b97aae7808f22458c59.html" target="_blank" rel="noopener">SAP Help: Business Integrity Screening Detection Strategy</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://help.sap.com/docs/SAP_BUSINESS_INTEGRITY_SCREENING/ee8ef50917854553b4eec9cbb0396471/9f3ab57c231a4b8fa884ef25858986b6.html" target="_blank" rel="noopener">SAP Help: BIS Version Management &amp; Calibration</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://help.sap.com/docs/SAP_S4HANA_CLOUD/a376cd9ea00d476b96f18dea1247e6a5/705a7418255b4cc8b25dbe9e7122af12.html" target="_blank" rel="noopener">SAP Help: GTS Integration with Sales Documents</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/data-products-to-ontology-sap-s-quiet-head-start-in-the-ai-race/ba-p/14516478" target="_blank" rel="noopener">SAP Community: Data Products to Ontology (Q2C)</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://community.sap.com/t5/technology-blog-posts-by-sap/knowledge-graph-agent-on-sap-hana-cloud-series-part-2-1-ontology-standards/ba-p/14417385" target="_blank" rel="noopener">SAP Community: HANA Cloud Knowledge Graph (.ttl / ODM)</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://www.sap.com/products/financial-management/risk-and-assurance-management-compliance-issue-decision-support.html" target="_blank" rel="noopener">SAP RAM: Compliance Issue Decision Support with Joule</a> <span class="badge b-self">企业自报</span></li>
+        <li><a href="https://documentation.sayari.com/api/guides/risk-factors" target="_blank" rel="noopener">Sayari Docs: Risk Factors (Seed / Network / PSA)</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://documentation.sayari.com/sayari-library/ontology/entities" target="_blank" rel="noopener">Sayari Docs: Ontology Entities</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://documentation.sayari.com/api/use-cases/entity-screening-verification" target="_blank" rel="noopener">Sayari Docs: Entity Screening 3-Step REST API Workflow</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://sayari.com/ai-agents/" target="_blank" rel="noopener">Sayari AI Agents / Confidence Gating / MentisDB</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://sayari.com/integrations/" target="_blank" rel="noopener">Sayari Platform Integrations</a> <span class="badge b-off">官方公开</span></li>
+        <li><a href="https://sayari.com/resources/case-studies/global-auto-safety-ufpa-tprm/" target="_blank" rel="noopener">Sayari Global Auto Safety Case Study (Pricing Note)</a> <span class="badge b-self">企业自报</span></li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>译霖科技 · 霖间密报专题调研（亮白纸面动态版）</span>
+  <span>技术架构：凌霜 ｜ 商业与本体：姜妩 ｜ 交互与视觉：墨晨 ｜ 2026-12-26</span>
+</footer>
+
+<script>
+// 1. Vendor paradigm filter
+document.getElementById('vendorFilter').addEventListener('click', function(e){
+  var btn = e.target.closest('.fbtn');
+  if(!btn) return;
+  this.querySelectorAll('.fbtn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  var f = btn.getAttribute('data-f');
+  document.querySelectorAll('#vendorTable tbody tr').forEach(function(tr){
+    tr.style.display = (f === 'all' || tr.getAttribute('data-cat') === f) ? '' : 'none';
+  });
+});
+
+// 2. SAP sub-tabs
+document.getElementById('sapTabs').addEventListener('click', function(e){
+  var btn = e.target.closest('.stab');
+  if(!btn) return;
+  this.querySelectorAll('.stab').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  var id = btn.getAttribute('data-t');
+  ['sap-fscm','sap-bis','sap-gts','sap-kg'].forEach(function(k){
+    var el = document.getElementById(k);
+    if(el) el.classList.toggle('on', k === id);
+  });
+});
+
+// 3. Interactive Sales Risk Sandbox
+var SCENARIOS = {
+  opp: {
+    title: '场景 ① · 业务机会（Opportunity）立项尽调',
+    badge: '<span class="badge b-unv">硬红线阻断 · Risk Score 94 / 100</span>',
+    score: 94, color: '#BE123C',
+    conf: '96%（高置信 · 权威源文档直出）',
+    obj: [
+      '<code>Opportunity.id = OPP-2026-8841</code> · 预估金额 ¥320 万',
+      '<code>Customer.name = Apex Global Trading Ltd.</code>（成立 4 个月）',
+      '<code>Customer.sayari_entity_id = ent_9f4a21</code>（外挂外部本体节点）'
+    ],
+    metrics: [
+      '<code>Seed Risk</code>：<code>mass_business_registration = true</code>（控制 >20 家实体，得分 80）',
+      '<code>Network Risk</code>：沿 <code>has_owner → subsidiary_of</code> 2 跳命中 OFAC 50% Rule（得分 100）',
+      '<code>BIS 加权策略分</code>：<code>(80/100×0.3 + 100/100×0.7) × 100 = 94</code>（阈值 75）'
+    ],
+    rules: [
+      '<strong>硬红线同步引擎</strong>：命中制裁 50% Rule，毫秒级阻断商机推进至报价阶段。',
+      '<strong>AI Agent 研判</strong>：自动拉取 2 跳股权路径与工商登记原文，生成合规驳回证据摘要。'
+    ],
+    action: '置信度 96%（高于闸门 85%）+ 命中一票否决红线 → <strong>自动冻结商机并生成合规决策单（DCD）</strong>，抄送法务合规官复核；所有证据链写入不可篡改审计日志。'
+  },
+  quote: {
+    title: '场景 ② · 报价单（Quotation）折扣与账期偏离评估',
+    badge: '<span class="badge b-self">中度风险 · 建议降险 · Risk Score 62 / 100</span>',
+    score: 62, color: '#B45309',
+    conf: '91%（高置信 · 确定性公式计算）',
+    obj: [
+      '<code>Quotation.id = QT-2026-3109</code> · 关联 <code>OPP-2026-8012</code>',
+      '<code>Quote.discount = 28%</code>（产品线底线 22%），<code>gross_margin = 19.4%</code>',
+      '<code>Quote.payment_term = Net 90</code>（客户历史均值 Net 45）'
+    ],
+    metrics: [
+      '<code>折扣偏离度</code>：超底线 6pt → 原子规则得分 <code>70 / 100</code>（权重 0.5）',
+      '<code>账期拉长比</code>：90d / 45d = 2.0x → 原子规则得分 <code>65 / 100</code>（权重 0.35）',
+      '<code>历史履约健康度</code>：近 12 个月零逾期 → 原子规则得分 <code>28 / 100</code>（权重 0.15）'
+    ],
+    rules: [
+      '<strong>硬红线同步引擎</strong>：未突破毛利红线（15%），不直接拒单，触发「特批 + 降险提示」。',
+      '<strong>AI Agent 研判</strong>：比对同类华东大客户历史成交判例，给出 2 套可落地的商务换条件方案。'
+    ],
+    action: '输出带证据的 <strong>Proposal 降险建议</strong>：① 改「30% 预付 + 60 天账期」可将风险分降至 38 自动放行；② 若坚持 Net 90 + 72 折，一键升级至 Deal Desk 总监审批。'
+  },
+  approval: {
+    title: '场景 ③ · 商务申请（Commercial Approval）跨单据拆单与非标条款识别',
+    badge: '<span class="badge b-eng">复合软风险 · 人工四眼审批 · Risk Score 78 / 100</span>',
+    score: 78, color: '#6D28D9',
+    conf: '74%（低于 85% 置信度闸门 → 强制转人工）',
+    obj: [
+      '<code>CommercialApproval.id = CA-2026-0492</code> · 申请金额 ¥48.5 万',
+      '<code>Account.recent_14d_quotes = 4 笔</code>（金额：49.2万 / 47.8万 / 48.9万 / 48.5万）',
+      '<code>Attachment</code>：12 页 PDF 非标补充协议（含违约赔偿上限豁免语句）'
+    ],
+    metrics: [
+      '<code>阈值贴线拆单指数</code>：14 天内 4 笔均落在 50 万审批线 95%–99% 区间 → <code>88 / 100</code>',
+      '<code>合计敞口跃迁</code>：4 笔合并后达 ¥194.4 万，远超区域经理单笔权限 → <code>82 / 100</code>',
+      '<code>外部 PSA 因子</code>：客户关联主体存在 1 条疑似同地址纠纷记录（需人工核实）'
+    ],
+    rules: [
+      '<strong>硬红线同步引擎</strong>：单笔金额 ¥48.5 万未触发单据级金额红线（传统规则漏检！）。',
+      '<strong>AI Agent 软风险</strong>：从 PDF 抽出「无限连带赔偿」非标条款回填本体，结合自然语言规则库识别「恶意拆单规避审批」复合模式。'
+    ],
+    action: 'AI 抽取置信度 74% 低于闸门 85% → <strong>禁止自动放行，强制冻结并路由风控总监 + 法务四眼审批</strong>；审批意见与条款修改写回本体对象。'
+  },
+  order: {
+    title: '场景 ④ · 销售订单（Sales Order）集团合并信用敞口同步拦截',
+    badge: '<span class="badge b-unv">信用红线冻结 · Risk Score 91 / 100</span>',
+    score: 91, color: '#BE123C',
+    conf: '99%（纯确定性 ERP 账本核对）',
+    obj: [
+      '<code>SalesOrder.id = SO-2026-99104</code> · 本单金额 ¥185 万（Exposure Cat. 120）',
+      '<code>Customer.credit_group = 宏远实业集团</code>（含 3 家关联子公司）',
+      '<code>AR.overdue_60d = ¥64 万</code>（2 笔超期未回款发票）'
+    ],
+    metrics: [
+      '<code>集团合并敞口占用率</code>：(未清订单 + 待开票交货 + 应收 + 本单) / 集团授信 = <code>128%</code>',
+      '<code>超期应收红线</code>：存在 >60 天逾期项 → 原子规则得分 <code>95 / 100</code>',
+      '<code>BIS 策略加权总分</code>：<code>91 / 100</code>（高于自动冻结阈值 80）'
+    ],
+    rules: [
+      '<strong>硬红线同步引擎</strong>：参照 SAP FSCM-CR，在订单保存瞬间同步打上 <code>Credit Block</code>，锁死交货与发货流程。',
+      '<strong>AI Agent 辅助</strong>：沿本体图谱汇总集团 3 家子公司全部在途订单与回款承诺，生成 Credit Controller 决策简报。'
+    ],
+    action: '同步生成 <strong>Documented Credit Decision（DCD）</strong> 冻结单据；若财务确认收到 ¥64 万逾期回款凭证，Credit Controller 在工作台审批释放并留痕。'
+  }
+};
+
+function renderSim(key){
+  var s = SCENARIOS[key];
+  var html = '' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+      '<h3 style="margin:0;font-size:17px">' + s.title + '</h3>' + s.badge +
+    '</div>' +
+    '<div style="margin-top:10px">' +
+      '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)">' +
+        '<span>综合风控评分（确定性策略加权）</span><span><strong>' + s.score + ' / 100</strong> · 置信度：' + s.conf + '</span>' +
+      '</div>' +
+      '<div class="score-bar"><div class="score-fill" style="width:' + s.score + '%;background:' + s.color + '"></div></div>' +
+    '</div>' +
+    '<div class="sim-row">' +
+      '<div class="sim-box"><h4>① 本体对象与属性快照</h4><ul>' + s.obj.map(function(x){return '<li>'+x+'</li>';}).join('') + '</ul></div>' +
+      '<div class="sim-box"><h4>② 确定性指标计算（零幻觉）</h4><ul>' + s.metrics.map(function(x){return '<li>'+x+'</li>';}).join('') + '</ul></div>' +
+      '<div class="sim-box"><h4>③ 双轨规则引擎执行</h4><ul>' + s.rules.map(function(x){return '<li>'+x+'</li>';}).join('') + '</ul></div>' +
+      '<div class="sim-box" style="background:#FFFBEB;border-color:#FDE68A"><h4 style="color:#B45309">④ 置信度闸门与审批动作</h4><p style="margin:0;font-size:13px;line-height:1.62">' + s.action + '</p></div>' +
+    '</div>';
+  document.getElementById('simStage').innerHTML = html;
+}
+
+document.getElementById('simList').addEventListener('click', function(e){
+  var btn = e.target.closest('.sim-btn');
+  if(!btn) return;
+  this.querySelectorAll('.sim-btn').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on');
+  renderSim(btn.getAttribute('data-s'));
+});
+renderSim('opp');
+</script>
+</body>
+</html>
