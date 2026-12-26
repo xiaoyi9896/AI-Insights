@@ -1,0 +1,28 @@
+[
+  {
+    "file": "2026-12-26-ontology-sales-risk.html",
+    "issue": "NO.01",
+    "date": "2026-12-26",
+    "title": "AI 辅助销售风控：业界本体实现谱系与 SAP / Sayari 深度调研",
+    "subtitle": "面向业务机会、报价单、商务申请与订单四类单据，系统拆解本体驱动的风险指标与规则计算范式，深挖 SAP 与 Sayari 原生能力及组合落地方案。",
+    "topics": [
+      "本体工程",
+      "销售风控",
+      "企业落地"
+    ],
+    "vendors": [
+      "SAP",
+      "Sayari",
+      "Palantir",
+      "Quantexa",
+      "Moody's",
+      "Neo4j"
+    ],
+    "highlights": [
+      "业界 8 家代表厂商分化为四大实现范式：本体原生决策（Palantir）、实体解析图谱（Quantexa/Sayari）、ERP 语义双层（SAP）与可组合图数据库（Neo4j/Stardog）。",
+      "SAP 原生具备 BDC 业务数据云 + Knowledge Graph Engine + GRC 风险管理双层能力，擅长内部单据口径统一与规则管控，但外部股权穿透需补强。",
+      "Sayari 在外部主体风险、UBO 实控人穿透与制裁图谱上具备独家数据壁垒，与 SAP 内部单据本体形成天然的「内单据 × 外主体」黄金互补。"
+    ],
+    "diagram_type": "sales-risk-ontology"
+  }
+]

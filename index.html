@@ -1,42 +1,734 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>译霖科技 · 霖间密报</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ5bC1mYmciIHgxPSIwIiB5MT0iMCIgeDI9IjQ4IiB5Mj0iNDgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMDcxQTExIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMTEzMzIyIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTIiIGZpbGw9InVybCgjeWwtZmJnKSIvPg==PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNSw1KSBzY2FsZSgwLjgwKSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ5bC1nMSIgeDE9IjQiIHkxPSI0IiB4Mj0iNDIiIHkyPSI0NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0VDRkRGNSIvPjxzdG9wIG9mZnNldD0iNDYlIiBzdG9wLWNvbG9yPSIjMzREMzk5Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMDU5NjY5Ii8+PC9saW5lYXJHcmFkaWVudD4PGxpbmVhckdyYWRpZW50IGlkPSJ5bC1nMiIgeDE9IjI0IiB5MT0iMjAiIHgyPSI0NCIgeTI9IjQyIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI0ZERU5BOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI0Q5NzcwNiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik01IDEwTDE2LjUgN0wyNCAyMS41TDE4LjUgMzFMNSAxMFoiIGZpbGw9InVybCgjeWwtZzEpIi8+PHBhdGggZD0iTTMxLjUgNkw0MyAzTDI1LjUgNDFMMTQgNDQuNUwzMS41IDZaIiBmaWxsPSJ1cmwoI3lsLWcxKSIvPg==PHBhdGggZD0iTTM1LjUgMjVMNDMgMjIuNUwzNSA0MUwyNy41IDQzLjVMMzUuNSAyNVoiIGZpbGw9InVybCgjeWwtZzIpIiBvcGFjaXR5PSIwLjk2Ii8+PC9nPjwvc3ZnPg==">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ5bC1vYmciIHgxPSIwIiB5MT0iMCIgeDI9IjQ4IiB5Mj0iNDgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMDMxMzIwIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMEEyQjNGIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InlsLW9nMSIgeDE9IjQiIHkxPSI0IiB4Mj0iNDIiIHkyPSI0NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNFMEY3RkEiLz48c3RvcCBvZmZzZXQ9IjQ4JSIgc3RvcC1jb2xvcj0iIzIyRDNFRSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAyODRDNyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ5bC1vZzIiIHgxPSIyNCIgeTE9IjIwIiB4Mj0iNDQiIHkyPSI0MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRUYzQzciLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGNTlFMEIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMiIgZmlsbD0idXJsKCN5bC1vYmcpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNSw1KSBzY2FsZSgwLjgwKSI+PHBhdGggZD0iTTUgMTBMMTYuNSA3TDI0IDIxLjVMMTguNSAzMUw1IDEwWiIgZmlsbD0idXJsKCN5bC1vZzEpIi8+PHBhdGggZD0iTTMxLjUgNkw0MyAzTDI1LjUgNDFMMTQgNDQuNUwzMS41IDZaIiBmaWxsPSJ1cmwoI3lsLW9nMSkiLz48cGF0aCBkPSJNMzUuNSAyNUw0MyAyMi41TDM1IDQxTDI3LjUgNDMuNUwzNS41IDI1WiIgZmlsbD0idXJsKCN5bC1vZzIpIiBvcGFjaXR5PSIwLjk2Ii8+PC9nPjwvc3ZnPg==">
+<script>
+(function(){
+  var s = localStorage.getItem("yl-insights-theme");
+  document.documentElement.setAttribute("data-theme", s || "dark");
+  var h = new Date().getHours();
+  document.documentElement.setAttribute("data-sun-phase", (h >= 5 && h < 11) ? "morning" : (h >= 11 && h < 17) ? "noon" : "dusk");
+})();
+</script>
 <style>
-  :root { color-scheme: light; --bg:#faf9f5; --card:#ffffff; --ink:#13261b; --muted:#4b6355; --line:rgba(19,38,27,.10); --accent:#0f766e; --gold:#b45309; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
-  .wrap { max-width:960px; margin:0 auto; padding:56px 24px 88px; }
-  header { border-bottom:1px solid var(--line); padding-bottom:24px; margin-bottom:36px; }
-  .eyebrow { font-size:12px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
-  h1 { margin:8px 0 8px; font-size:32px; letter-spacing:-.02em; }
-  .sub { margin:0; color:var(--muted); font-size:15px; }
-  .grid { display:grid; gap:18px; }
-  .card { display:block; text-decoration:none; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px 24px; transition:border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
-  .card:hover { border-color:rgba(15,118,110,.45); transform:translateY(-2px); box-shadow:0 10px 28px rgba(19,38,27,.06); }
-  .card-meta { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; font-size:13px; }
-  .badge { display:inline-block; padding:2px 10px; border-radius:999px; background:rgba(15,118,110,.10); color:var(--accent); font-weight:600; }
-  .arrow { color:var(--gold); font-weight:600; }
-  .card h2 { margin:0 0 8px; font-size:19px; line-height:1.4; }
-  .card-desc { margin:0; color:var(--muted); font-size:14px; }
-  footer { margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+:root {
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
+  --bg: #031018;
+  --ink: #ecf7fb;
+  --mut: #8db3c4;
+  --ac: #22d3ee;
+  --ac2: #2dd4bf;
+  --gold: #fbbf24;
+  --ln: rgba(125, 211, 252, 0.14);
+  --card: rgba(6, 24, 36, 0.64);
+  --card-h: rgba(9, 32, 48, 0.78);
+}
+[data-theme=light] {
+  --bg: #edf6f9;
+  --ink: #0b2533;
+  --mut: #426576;
+  --ac: #0284c7;
+  --ac2: #0d9488;
+  --gold: #b45309;
+  --ln: rgba(11, 37, 51, 0.12);
+  --card: rgba(255, 255, 255, 0.76);
+  --card-h: rgba(255, 255, 255, 0.92);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; min-height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+.serif { font-family: var(--serif); }
+a { color: inherit; text-decoration: none; }
+
+/* === 顶栏 2px 碧波珍珠金阅读进度线 === */
+.oc-read-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 999; pointer-events: none; }
+.oc-read-progress i {
+  display: block; height: 100%; width: calc(var(--yl-sp, 0) * 100%);
+  background: linear-gradient(90deg, #0ea5e9 0%, #22d3ee 46%, #2dd4bf 76%, #fde68a 100%);
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.68), 0 0 4px rgba(253, 230, 138, 0.45);
+  transition: width 0.08s linear;
+}
+
+/* === 深海极境 · 破浪晨光动态背景（纯光影，零杂物） === */
+.oc-world {
+  position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+  background:
+    radial-gradient(62vmax 44vmax at 74% -6%, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.09) 38%, transparent 70%),
+    radial-gradient(50vmax 38vmax at 22% 18%, rgba(45, 212, 191, 0.16) 0%, rgba(13, 148, 136, 0.05) 48%, transparent 74%),
+    radial-gradient(58vmax 46vmax at 82% 88%, rgba(2, 132, 199, 0.18) 0%, transparent 66%),
+    linear-gradient(180deg, #020c14 0%, #051c2c 48%, #020d16 100%);
+}
+[data-theme=light] .oc-world {
+  background:
+    radial-gradient(62vmax 44vmax at 74% -4%, rgba(56, 189, 248, 0.26) 0%, rgba(186, 230, 253, 0.18) 42%, transparent 72%),
+    radial-gradient(52vmax 40vmax at 18% 16%, rgba(94, 234, 212, 0.22) 0%, transparent 68%),
+    radial-gradient(54vmax 42vmax at 80% 88%, rgba(253, 230, 138, 0.16) 0%, transparent 68%),
+    linear-gradient(180deg, #e6f4f9 0%, #f1f8fb 52%, #e8f3f8 100%);
+}
+html[data-sun-phase="morning"] .oc-world { filter: saturate(1.06) hue-rotate(-3deg); }
+html[data-sun-phase="noon"] .oc-world { filter: brightness(1.04) saturate(0.98); }
+html[data-sun-phase="dusk"] .oc-world { filter: saturate(1.10) hue-rotate(4deg); }
+
+/* 海面柔和焦散波光层 */
+.oc-caustics {
+  position: absolute; top: -12vh; left: -10vw; right: -10vw; height: 48vh;
+  background:
+    radial-gradient(ellipse 38% 60% at 72% 10%, rgba(224, 247, 250, 0.26) 0%, rgba(34, 211, 238, 0.12) 44%, transparent 75%),
+    radial-gradient(ellipse 28% 52% at 48% 6%, rgba(45, 212, 191, 0.16) 0%, transparent 72%),
+    radial-gradient(ellipse 24% 48% at 86% 18%, rgba(254, 243, 199, 0.14) 0%, transparent 70%);
+  filter: blur(34px);
+  mix-blend-mode: screen;
+  animation: ocSurfaceDrift 26s ease-in-out infinite;
+}
+[data-theme=light] .oc-caustics { mix-blend-mode: normal; opacity: 0.72; }
+@keyframes ocSurfaceDrift {
+  0%, 100% { transform: translateX(8vw) scale(1); opacity: 0.84; }
+  50% { transform: translateX(-12vw) scale(1.08); opacity: 1; }
+}
+
+/* 滚动视差光柱舞台 */
+.oc-beam-stage {
+  position: absolute; inset: -6vh -6vw; transform-origin: 72% 0%;
+  transform: rotate(calc(var(--yl-sp, 0) * -4.2deg)) translate3d(calc(var(--yl-sp, 0) * -3vw), calc(var(--yl-sp, 0) * -2vh), 0);
+  transition: transform 0.14s linear;
+}
+
+/* 6 束穿透深海的水下丁达尔光柱（潮汐时光大跨度推移） */
+.oc-beam {
+  position: absolute; top: -22vh; transform-origin: top center;
+  mix-blend-mode: screen; will-change: transform, opacity;
+}
+[data-theme=light] .oc-beam { mix-blend-mode: normal; }
+
+.oc-b1 {
+  left: 68%; width: 270px; height: 152vh;
+  background: linear-gradient(180deg, rgba(224, 247, 250, 0.36) 0%, rgba(56, 189, 248, 0.20) 34%, rgba(45, 212, 191, 0.07) 68%, transparent 100%);
+  filter: blur(22px);
+  animation: ocSweepA 23s ease-in-out infinite;
+}
+.oc-b2 {
+  left: 55%; width: 155px; height: 148vh;
+  background: linear-gradient(180deg, rgba(207, 250, 254, 0.32) 0%, rgba(34, 211, 238, 0.15) 38%, rgba(253, 230, 138, 0.05) 72%, transparent 100%);
+  filter: blur(15px);
+  animation: ocSweepB 27s ease-in-out -6s infinite;
+}
+.oc-b3 {
+  left: 78%; width: 130px; height: 142vh;
+  background: linear-gradient(180deg, rgba(254, 249, 195, 0.28) 0%, rgba(56, 189, 248, 0.14) 42%, transparent 84%);
+  filter: blur(14px);
+  animation: ocPass 19s linear -3s infinite;
+}
+.oc-b4 {
+  left: 42%; width: 195px; height: 144vh;
+  background: linear-gradient(180deg, rgba(165, 243, 252, 0.24) 0%, rgba(45, 212, 191, 0.10) 46%, transparent 86%);
+  filter: blur(25px);
+  animation: ocSweepA 31s ease-in-out -14s infinite;
+}
+.oc-b5 {
+  left: 50%; width: 108px; height: 138vh;
+  background: linear-gradient(180deg, rgba(186, 230, 253, 0.26) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 82%);
+  filter: blur(16px);
+  animation: ocPass 25s linear -12s infinite;
+}
+.oc-b6 {
+  left: 63%; width: 64px; height: 136vh;
+  background: linear-gradient(180deg, rgba(240, 253, 255, 0.44) 0%, rgba(103, 232, 249, 0.18) 38%, transparent 76%);
+  filter: blur(9px);
+  animation: ocPass 16s linear -8s infinite;
+}
+
+[data-theme=light] .oc-b1 { background: linear-gradient(180deg, rgba(56, 189, 248, 0.30) 0%, rgba(186, 230, 253, 0.18) 44%, transparent 84%); }
+[data-theme=light] .oc-b2 { background: linear-gradient(180deg, rgba(45, 212, 191, 0.26) 0%, rgba(165, 243, 252, 0.14) 48%, transparent 84%); }
+[data-theme=light] .oc-b3 { background: linear-gradient(180deg, rgba(253, 224, 104, 0.28) 0%, rgba(125, 211, 252, 0.14) 45%, transparent 80%); }
+[data-theme=light] .oc-b6 { background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(186, 230, 253, 0.24) 40%, transparent 76%); }
+
+@keyframes ocSweepA {
+  0%, 100% { opacity: 0.60; transform: translateX(14vw) rotate(39deg) scaleX(0.92); }
+  50% { opacity: 1; transform: translateX(-16vw) rotate(17deg) scaleX(1.12); }
+}
+@keyframes ocSweepB {
+  0%, 100% { opacity: 0.56; transform: translateX(-14vw) rotate(15deg) scaleX(0.95); }
+  50% { opacity: 0.96; transform: translateX(15vw) rotate(37deg) scaleX(1.10); }
+}
+@keyframes ocPass {
+  0% { opacity: 0; transform: translateX(24vw) rotate(41deg) scaleX(0.86); }
+  18% { opacity: 0.92; }
+  56% { opacity: 1; transform: translateX(-2vw) rotate(25deg) scaleX(1.10); }
+  84% { opacity: 0.78; }
+  100% { opacity: 0; transform: translateX(-28vw) rotate(12deg) scaleX(0.88); }
+}
+
+/* 深海悬浮发光微粒（缓缓上浮） */
+.oc-motes { position: absolute; inset: 0; overflow: hidden; }
+.oc-mote {
+  position: absolute; border-radius: 50%; opacity: 0; will-change: transform, opacity;
+  animation: ocMoteRise var(--d, 19s) ease-in-out var(--dl, 0s) infinite;
+}
+.oc-mote-c {
+  background: radial-gradient(circle, rgba(224, 247, 250, 0.95) 0%, rgba(34, 211, 238, 0.55) 55%, transparent 100%);
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.48);
+}
+.oc-mote-g {
+  background: radial-gradient(circle, rgba(254, 249, 195, 0.95) 0%, rgba(251, 191, 36, 0.52) 55%, transparent 100%);
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.42);
+}
+@keyframes ocMoteRise {
+  0% { opacity: 0; transform: translate3d(16px, 46px, 0) scale(0.72); }
+  22% { opacity: var(--op, 0.44); }
+  58% { opacity: calc(var(--op, 0.44) * 1.15); transform: translate3d(-16px, -18px, 0) scale(1.14); }
+  84% { opacity: calc(var(--op, 0.44) * 0.6); }
+  100% { opacity: 0; transform: translate3d(-34px, -68px, 0) scale(0.68); }
+}
+
+/* 底部柔海波光晕 */
+.oc-depth-mist {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 34vh;
+  background: linear-gradient(180deg, transparent 0%, rgba(2, 16, 26, 0.62) 100%);
+}
+[data-theme=light] .oc-depth-mist {
+  background: linear-gradient(180deg, transparent 0%, rgba(186, 230, 253, 0.24) 100%);
+}
+
+/* === 悬浮毛玻璃顶栏 === */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  background: rgba(3, 18, 28, 0.72);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.14);
+}
+[data-theme=light] .topbar {
+  background: rgba(238, 247, 251, 0.80);
+  border-bottom: 1px solid rgba(11, 37, 51, 0.10);
+}
+.topbar-in {
+  max-width: 1240px; margin: 0 auto; padding: 12px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: inline-flex; align-items: center; gap: 11px; }
+.brand-mark { width: 32px; height: 32px; border-radius: 9px; box-shadow: 0 0 14px rgba(34, 211, 238, 0.28); }
+.brand-title { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }
+.brand-pill {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: rgba(34, 211, 238, 0.13); color: var(--ac); border: 1px solid rgba(34, 211, 238, 0.26);
+}
+.brand-sub { display: block; font-size: 11.5px; color: var(--mut); margin-top: 1px; }
+.top-r { display: flex; align-items: center; gap: 10px; }
+.search-box {
+  position: relative; display: flex; align-items: center;
+}
+.search-box input {
+  width: 240px; padding: 7px 14px 7px 34px; border-radius: 999px;
+  border: 1px solid var(--ln); background: rgba(4, 20, 31, 0.55); color: var(--ink);
+  font-size: 13px; outline: none; transition: border-color 0.2s, width 0.2s, background 0.2s;
+}
+[data-theme=light] .search-box input { background: rgba(255, 255, 255, 0.78); }
+.search-box input:focus { border-color: var(--ac); width: 280px; }
+.search-box svg { position: absolute; left: 11px; width: 15px; height: 15px; color: var(--mut); pointer-events: none; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--ln);
+  background: rgba(4, 20, 31, 0.55); color: var(--ink); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+[data-theme=light] .icon-btn { background: rgba(255, 255, 255, 0.8); }
+.icon-btn:hover { border-color: var(--ac); transform: translateY(-1px); }
+
+/* === 主舞台 === */
+.wrap { position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 28px 24px 84px; }
+
+/* 卡片受光海光玻璃高光边 + 悬停追光 */
+.glass-rim {
+  position: relative; --mx: 50%; --my: 0%;
+  background: var(--card);
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  border: 1px solid var(--ln);
+  border-top-color: rgba(165, 243, 252, 0.30);
+  box-shadow: inset 0 1px 0 rgba(224, 247, 250, 0.22), 0 14px 40px rgba(1, 10, 18, 0.45);
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+[data-theme=light] .glass-rim {
+  border-top-color: rgba(2, 132, 199, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 8px 28px rgba(11, 37, 51, 0.07);
+}
+.glass-rim::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  opacity: 0; transition: opacity 0.32s ease;
+  background: radial-gradient(380px circle at var(--mx) var(--my), rgba(103, 232, 249, 0.14), rgba(253, 230, 138, 0.05) 45%, transparent 72%);
+}
+.glass-rim:hover::after { opacity: 1; }
+
+/* === 首屏置顶：最新一期头号密报 Hero === */
+.hero-card {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px;
+  border-radius: 22px; padding: 30px 32px; margin-bottom: 36px; align-items: stretch;
+}
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
+.issue-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.04em; font-variant-numeric: tabular-nums;
+  background: linear-gradient(135deg, rgba(34, 211, 238, 0.20), rgba(251, 191, 36, 0.18));
+  border: 1px solid rgba(253, 230, 138, 0.38); color: #fef08a;
+}
+[data-theme=light] .issue-badge {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(217, 119, 6, 0.12));
+  border-color: rgba(2, 132, 199, 0.28); color: #0369a1;
+}
+.meta-date { font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.topic-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.t-pill {
+  font-size: 11.5px; padding: 2px 9px; border-radius: 999px;
+  background: rgba(34, 211, 238, 0.10); color: var(--ac); border: 1px solid rgba(34, 211, 238, 0.22);
+}
+.hero-title { margin: 0 0 12px; font-size: clamp(24px, 2.7vw, 33px); line-height: 1.28; letter-spacing: -0.01em; }
+.hero-title a:hover { color: var(--ac); }
+.hero-sub { margin: 0 0 18px; color: var(--mut); font-size: 14.5px; line-height: 1.7; }
+
+.hl-box {
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 20px;
+  background: rgba(2, 18, 28, 0.45); border: 1px solid rgba(125, 211, 252, 0.12);
+}
+[data-theme=light] .hl-box { background: rgba(236, 248, 253, 0.72); border-color: rgba(2, 132, 199, 0.14); }
+.hl-head { font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+.hl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hl-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+.hl-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; margin-top: 8px; background: linear-gradient(135deg, #22d3ee, #fde68a); box-shadow: 0 0 8px rgba(34, 211, 238, 0.65); }
+
+.hero-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+.vendor-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.v-pill {
+  font-size: 12px; padding: 3px 10px; border-radius: 8px;
+  background: rgba(148, 163, 184, 0.10); border: 1px solid var(--ln); color: var(--mut);
+}
+.cta-btn {
+  display: inline-flex; align-items: center; gap: 7px; padding: 10px 20px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 700; color: #031520;
+  background: linear-gradient(135deg, #67e8f9 0%, #2dd4bf 55%, #fde68a 100%);
+  box-shadow: 0 8px 24px rgba(34, 211, 238, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(34, 211, 238, 0.42); }
+
+/* 右侧动态拓扑预览框 */
+.hero-r { display: flex; flex-direction: column; }
+.diag-frame {
+  flex: 1; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
+  background: rgba(2, 14, 22, 0.56); border: 1px solid rgba(125, 211, 252, 0.16);
+}
+[data-theme=light] .diag-frame { background: rgba(240, 249, 253, 0.85); border-color: rgba(2, 132, 199, 0.16); }
+.diag-bar {
+  display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+  border-bottom: 1px solid var(--ln); font-size: 12px; color: var(--mut);
+}
+.diag-tag {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 999px;
+  background: rgba(45, 212, 191, 0.14); color: var(--ac2);
+}
+.hero-svg { width: 100%; height: auto; flex: 1; display: block; }
+.nd-box { fill: rgba(8, 34, 52, 0.78); stroke: rgba(56, 189, 248, 0.36); stroke-width: 1.2; }
+.nd-core { fill: rgba(6, 44, 62, 0.88); stroke: rgba(34, 211, 238, 0.72); stroke-width: 1.5; }
+.nd-out { fill: rgba(8, 34, 52, 0.78); stroke: rgba(45, 212, 191, 0.38); stroke-width: 1.2; }
+.nd-out-gold { stroke: rgba(251, 191, 36, 0.65); }
+.nd-txt { fill: #dbeafe; }
+.nd-txt-strong { fill: #f8fafc; }
+.nd-eyebrow { fill: #22d3ee; }
+.nd-mut { fill: #8db3c4; }
+.nd-gold { fill: #fde68a; }
+[data-theme=light] .nd-box, [data-theme=light] .nd-out { fill: #ffffff; stroke: rgba(2, 132, 199, 0.28); }
+[data-theme=light] .nd-core { fill: #e0f2fe; stroke: #0284c7; }
+[data-theme=light] .nd-txt, [data-theme=light] .nd-txt-strong { fill: #0b2533; }
+[data-theme=light] .nd-eyebrow { fill: #0284c7; }
+[data-theme=light] .nd-mut { fill: #4b6b7c; }
+[data-theme=light] .nd-gold { fill: #b45309; }
+.oc-dash { animation: ocDashFlow 18s linear infinite; }
+@keyframes ocDashFlow { to { stroke-dashoffset: -180; } }
+
+/* === 中段：历史洞察档案馆工具栏 + 视图切换 === */
+.sec-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 14px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--ln);
+}
+.sec-l { display: flex; align-items: baseline; gap: 12px; }
+.sec-title { margin: 0; font-size: 20px; font-weight: 700; }
+.sec-count { font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.sec-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.f-chip {
+  border: 1px solid var(--ln); background: rgba(4, 22, 34, 0.45); color: var(--mut);
+  padding: 5px 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer; transition: 0.18s;
+}
+[data-theme=light] .f-chip { background: rgba(255, 255, 255, 0.7); }
+.f-chip:hover { border-color: var(--ac); color: var(--ink); }
+.f-chip.on { background: rgba(34, 211, 238, 0.16); border-color: var(--ac); color: var(--ink); font-weight: 600; }
+
+.view-seg {
+  display: inline-flex; padding: 3px; border-radius: 999px;
+  background: rgba(4, 20, 31, 0.55); border: 1px solid var(--ln);
+}
+[data-theme=light] .view-seg { background: rgba(255, 255, 255, 0.75); }
+.view-seg button {
+  border: 0; background: transparent; color: var(--mut); padding: 4px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.18s;
+}
+.view-seg button.on { background: rgba(34, 211, 238, 0.20); color: var(--ink); }
+
+/* 卡片网格视图 */
+.arch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.arch-card {
+  display: flex; flex-direction: column; border-radius: 16px; padding: 20px 22px;
+}
+.arch-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.45); background: var(--card-h); }
+.c-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.c-id { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.c-issue { font-weight: 700; color: var(--ac); }
+.c-date { color: var(--mut); }
+.c-new {
+  font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+  background: rgba(251, 191, 36, 0.18); color: var(--gold); border: 1px solid rgba(251, 191, 36, 0.35);
+}
+.c-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.c-tag { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(45, 212, 191, 0.11); color: var(--ac2); }
+.c-title { margin: 0 0 10px; font-size: 17.5px; line-height: 1.4; }
+.c-quote { margin: 0 0 16px; font-size: 13.5px; color: var(--mut); line-height: 1.6; flex: 1; }
+.c-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; border-top: 1px solid var(--ln); }
+.c-vendors { display: flex; flex-wrap: wrap; gap: 5px; }
+.c-vendor { font-size: 11px; color: var(--mut); padding: 1px 7px; border-radius: 6px; background: rgba(148, 163, 184, 0.09); }
+.c-go { font-size: 12.5px; font-weight: 700; color: var(--gold); white-space: nowrap; }
+
+/* 紧凑时间线目录视图 */
+.tl-list { display: none; gap: 10px; }
+.tl-list.on { display: grid; }
+.arch-grid.off { display: none; }
+.tl-row {
+  display: grid; grid-template-columns: 72px 104px minmax(0, 1fr) auto 64px; gap: 16px; align-items: center;
+  border-radius: 14px; padding: 14px 18px;
+}
+.tl-row:hover { border-color: rgba(56, 189, 248, 0.45); background: var(--card-h); }
+.tl-issue { font-weight: 700; color: var(--ac); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tl-date { color: var(--mut); font-size: 13px; font-variant-numeric: tabular-nums; }
+.tl-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tl-main strong { font-size: 15.5px; }
+.tl-main small { font-size: 12.5px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tl-tags { display: flex; gap: 5px; }
+.tl-go { text-align: right; font-size: 12.5px; font-weight: 700; color: var(--gold); }
+
+.empty-state { display: none; text-align: center; padding: 48px 20px; color: var(--mut); font-size: 14px; }
+footer {
+  margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--ln);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; color: var(--mut);
+}
+footer a { color: var(--ac); }
+
+@media (max-width: 980px) {
+  .hero-card { grid-template-columns: 1fr; padding: 22px; }
+  .arch-grid { grid-template-columns: 1fr; }
+  .tl-row { grid-template-columns: 64px 96px 1fr; }
+  .tl-tags, .tl-go { display: none; }
+  .search-box input { width: 160px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oc-beam, .oc-caustics, .oc-mote, .oc-dash { animation: none !important; }
+  .oc-beam-stage { transform: none !important; }
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">YILIN TECH · DEEP INSIGHTS</div>
-    <h1>译霖科技 · 霖间密报</h1>
-    <p class="sub">深度行业洞察、本体与 AI 架构调研动态报告库（共 1 篇）</p>
-  </header>
-  <main class="grid">
-    <a class="card" href="reports/2026-12-26-ontology-sales-risk.html"><div class="card-meta"><span class="badge">2026-12-26</span><span class="arrow">阅读动态报告 →</span></div><h2>AI 辅助销售风控本体调研：业界实现谱系与 SAP / Sayari 深度拆解 · 译霖密报</h2><p class="card-desc">面向业务机会（Opportunity）→ 报价单（Quotation）→ 商务申请（Commercial Approval）→ 销售订单（Sales Order）四类单据，系统核查全球 8 家代表厂商如何以本体承载领域对象、风险指标与风险规则，并重点拆解 SAP 与 Sayari 的模块边界与真实工程实现。
-    官</p></a>
-  </main>
-  <footer>译霖科技 · 霖间密报独立发布库</footer>
+<div class="oc-read-progress" aria-hidden="true"><i></i></div>
+<div class="oc-world" aria-hidden="true">
+  <div class="oc-caustics"></div>
+  <div class="oc-beam-stage">
+    <div class="oc-beam oc-b1"></div>
+    <div class="oc-beam oc-b2"></div>
+    <div class="oc-beam oc-b3"></div>
+    <div class="oc-beam oc-b4"></div>
+    <div class="oc-beam oc-b5"></div>
+    <div class="oc-beam oc-b6"></div>
+  </div>
+  <div class="oc-motes">
+    <span class="oc-mote oc-mote-c" style="left:68%;top:12%;width:3.2px;height:3.2px;--d:15s;--dl:-2s;--op:0.52;"></span>
+    <span class="oc-mote oc-mote-g" style="left:74%;top:24%;width:2.5px;height:2.5px;--d:18s;--dl:-6s;--op:0.42;"></span>
+    <span class="oc-mote oc-mote-c" style="left:62%;top:18%;width:3.6px;height:3.6px;--d:20s;--dl:-9s;--op:0.54;"></span>
+    <span class="oc-mote oc-mote-c" style="left:55%;top:30%;width:2.2px;height:2.2px;--d:16s;--dl:-4s;--op:0.38;"></span>
+    <span class="oc-mote oc-mote-g" style="left:80%;top:16%;width:2.8px;height:2.8px;--d:17s;--dl:-11s;--op:0.46;"></span>
+    <span class="oc-mote oc-mote-c" style="left:48%;top:22%;width:3.2px;height:3.2px;--d:22s;--dl:-7s;--op:0.4;"></span>
+    <span class="oc-mote oc-mote-c" style="left:65%;top:42%;width:2.6px;height:2.6px;--d:19s;--dl:-13s;--op:0.48;"></span>
+    <span class="oc-mote oc-mote-g" style="left:72%;top:54%;width:3.4px;height:3.4px;--d:23s;--dl:-5s;--op:0.44;"></span>
+    <span class="oc-mote oc-mote-c" style="left:58%;top:48%;width:2.0px;height:2.0px;--d:15s;--dl:-8s;--op:0.36;"></span>
+    <span class="oc-mote oc-mote-c" style="left:42%;top:36%;width:2.8px;height:2.8px;--d:21s;--dl:-15s;--op:0.38;"></span>
+    <span class="oc-mote oc-mote-c" style="left:77%;top:38%;width:2.4px;height:2.4px;--d:17s;--dl:-3s;--op:0.5;"></span>
+    <span class="oc-mote oc-mote-g" style="left:51%;top:60%;width:3.0px;height:3.0px;--d:24s;--dl:-10s;--op:0.38;"></span>
+    <span class="oc-mote oc-mote-c" style="left:64%;top:68%;width:2.2px;height:2.2px;--d:20s;--dl:-12s;--op:0.34;"></span>
+    <span class="oc-mote oc-mote-c" style="left:36%;top:28%;width:2.6px;height:2.6px;--d:22s;--dl:-6s;--op:0.32;"></span>
+    <span class="oc-mote oc-mote-g" style="left:84%;top:30%;width:2.2px;height:2.2px;--d:18s;--dl:-14s;--op:0.4;"></span>
+    <span class="oc-mote oc-mote-c" style="left:46%;top:52%;width:3.2px;height:3.2px;--d:25s;--dl:-9s;--op:0.36;"></span>
+    <span class="oc-mote oc-mote-c" style="left:60%;top:28%;width:2.6px;height:2.6px;--d:16s;--dl:-1s;--op:0.52;"></span>
+    <span class="oc-mote oc-mote-g" style="left:70%;top:46%;width:2.8px;height:2.8px;--d:21s;--dl:-16s;--op:0.44;"></span>
+    <span class="oc-mote oc-mote-c" style="left:24%;top:44%;width:2.4px;height:2.4px;--d:23s;--dl:-8s;--op:0.32;"></span>
+    <span class="oc-mote oc-mote-g" style="left:18%;top:66%;width:3.0px;height:3.0px;--d:26s;--dl:-12s;--op:0.3;"></span>
+  </div>
+  <div class="oc-depth-mist"></div>
 </div>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./">
+      <img class="brand-mark" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJ5bC1vYmciIHgxPSIwIiB5MT0iMCIgeDI9IjQ4IiB5Mj0iNDgiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMDMxMzIwIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMEEyQjNGIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9InlsLW9nMSIgeDE9IjQiIHkxPSI0IiB4Mj0iNDIiIHkyPSI0NCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNFMEY3RkEiLz48c3RvcCBvZmZzZXQ9IjQ4JSIgc3RvcC1jb2xvcj0iIzIyRDNFRSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzAyODRDNyIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJ5bC1vZzIiIHgxPSIyNCIgeTE9IjIwIiB4Mj0iNDQiIHkyPSI0MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNGRUYzQzciLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNGNTlFMEIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHJ4PSIxMiIgZmlsbD0idXJsKCN5bC1vYmcpIi8+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNSw1KSBzY2FsZSgwLjgwKSI+PHBhdGggZD0iTTUgMTBMMTYuNSA3TDI0IDIxLjVMMTguNSAzMUw1IDEwWiIgZmlsbD0idXJsKCN5bC1vZzEpIi8+PHBhdGggZD0iTTMxLjUgNkw0MyAzTDI1LjUgNDFMMTQgNDQuNUwzMS41IDZaIiBmaWxsPSJ1cmwoI3lsLW9nMSkiLz48cGF0aCBkPSJNMzUuNSAyNUw0MyAyMi41TDM1IDQxTDI3LjUgNDMuNUwzNS41IDI1WiIgZmlsbD0idXJsKCN5bC1vZzIpIiBvcGFjaXR5PSIwLjk2Ii8+PC9nPjwvc3ZnPg==" alt="YL">
+      <div>
+        <div class="brand-title">译霖科技 · 霖间密报 <span class="brand-pill">DEEP INSIGHTS</span></div>
+        <span class="brand-sub">深海极境 · 行业本体与 AI 架构专题研究智库</span>
+      </div>
+    </a>
+    <div class="top-r">
+      <label class="search-box" aria-label="检索历史洞察报告">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="qInput" type="search" placeholder="搜索厂商、专题或核心结论…">
+      </label>
+      <button id="themeBtn" class="icon-btn" type="button" title="切换深海暗色 / 晴海浅色">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  
+        <section class="hero-card glass-rim" data-report-item data-topics="本体工程,销售风控,企业落地" data-search="ai 辅助销售风控：业界本体实现谱系与 sap / sayari 深度调研 面向业务机会、报价单、商务申请与订单四类单据，系统拆解本体驱动的风险指标与规则计算范式，深挖 sap 与 sayari 原生能力及组合落地方案。 sap sayari palantir quantexa moody&#x27;s neo4j 本体工程 销售风控 企业落地">
+          <div class="hero-l">
+            <div class="hero-meta">
+              <span class="issue-badge">最新密报 · NO.01</span>
+              <span class="meta-date">2026-12-26</span>
+              <div class="topic-row"><span class="t-pill">本体工程</span><span class="t-pill">销售风控</span><span class="t-pill">企业落地</span></div>
+            </div>
+            <h1 class="hero-title serif"><a href="reports/2026-12-26-ontology-sales-risk.html">AI 辅助销售风控：业界本体实现谱系与 SAP / Sayari 深度调研</a></h1>
+            <p class="hero-sub">面向业务机会、报价单、商务申请与订单四类单据，系统拆解本体驱动的风险指标与规则计算范式，深挖 SAP 与 Sayari 原生能力及组合落地方案。</p>
+            <div class="hl-box">
+              <div class="hl-head">30 秒核心判断</div>
+              <ul class="hl-list"><li><span class="hl-dot"></span><span>业界 8 家代表厂商分化为四大实现范式：本体原生决策（Palantir）、实体解析图谱（Quantexa/Sayari）、ERP 语义双层（SAP）与可组合图数据库（Neo4j/Stardog）。</span></li><li><span class="hl-dot"></span><span>SAP 原生具备 BDC 业务数据云 + Knowledge Graph Engine + GRC 风险管理双层能力，擅长内部单据口径统一与规则管控，但外部股权穿透需补强。</span></li><li><span class="hl-dot"></span><span>Sayari 在外部主体风险、UBO 实控人穿透与制裁图谱上具备独家数据壁垒，与 SAP 内部单据本体形成天然的「内单据 × 外主体」黄金互补。</span></li></ul>
+            </div>
+            <div class="hero-foot">
+              <div class="vendor-row"><span class="v-pill">SAP</span><span class="v-pill">Sayari</span><span class="v-pill">Palantir</span><span class="v-pill">Quantexa</span><span class="v-pill">Moody&#x27;s</span><span class="v-pill">Neo4j</span></div>
+              <a class="cta-btn" href="reports/2026-12-26-ontology-sales-risk.html">开启交互调研报告 <span>↗</span></a>
+            </div>
+          </div>
+          <div class="hero-r">
+            <div class="diag-frame">
+              <div class="diag-bar">
+                <span class="diag-title">核心架构动态预览</span>
+                <span class="diag-tag">LIVE TOPOLOGY</span>
+              </div>
+              <svg class="hero-svg" viewBox="0 0 460 320" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="本体驱动销售风控架构拓扑">
+  <defs>
+    <linearGradient id="ocFlow1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#fde68a" stop-opacity="0.85"/>
+    </linearGradient>
+    <radialGradient id="ocCoreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="ocGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="currentColor" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="460" height="320" rx="16" fill="url(#ocGrid)"/>
+  <circle cx="230" cy="158" r="96" fill="url(#ocCoreGlow)"/>
+
+  <!-- 左侧：四类销售业务单据 -->
+  <g font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="600">
+    <rect x="20" y="34" width="96" height="36" rx="10" class="nd-box"/>
+    <text x="68" y="56" text-anchor="middle" class="nd-txt">业务机会</text>
+    <rect x="20" y="88" width="96" height="36" rx="10" class="nd-box"/>
+    <text x="68" y="110" text-anchor="middle" class="nd-txt">报价单</text>
+    <rect x="20" y="142" width="96" height="36" rx="10" class="nd-box"/>
+    <text x="68" y="164" text-anchor="middle" class="nd-txt">商务申请</text>
+    <rect x="20" y="196" width="96" height="36" rx="10" class="nd-box"/>
+    <text x="68" y="218" text-anchor="middle" class="nd-txt">销售订单</text>
+  </g>
+
+  <!-- 流动路径：单据 -> 本体核心 -->
+  <g stroke="url(#ocFlow1)" stroke-width="1.6" stroke-dasharray="5 5" class="oc-dash">
+    <path id="p1" d="M116 52 C152 52 156 124 184 134"/>
+    <path id="p2" d="M116 106 C150 106 156 136 184 146"/>
+    <path id="p3" d="M116 160 C150 160 156 160 184 160"/>
+    <path id="p4" d="M116 214 C152 214 156 182 184 174"/>
+  </g>
+  <circle r="3.2" fill="#38bdf8"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#p1"/></animateMotion></circle>
+  <circle r="3.2" fill="#2dd4bf"><animateMotion dur="2.8s" begin="-0.8s" repeatCount="indefinite"><mpath href="#p2"/></animateMotion></circle>
+  <circle r="3.2" fill="#fde68a"><animateMotion dur="3.0s" begin="-1.4s" repeatCount="indefinite"><mpath href="#p3"/></animateMotion></circle>
+  <circle r="3.2" fill="#38bdf8"><animateMotion dur="3.5s" begin="-2.1s" repeatCount="indefinite"><mpath href="#p4"/></animateMotion></circle>
+
+  <!-- 中央：领域本体核心枢纽 -->
+  <g class="oc-core">
+    <rect x="184" y="102" width="112" height="108" rx="18" class="nd-core"/>
+    <text x="240" y="136" text-anchor="middle" font-size="10" letter-spacing="1.4" class="nd-eyebrow">ONTOLOGY</text>
+    <text x="240" y="158" text-anchor="middle" font-size="13.5" font-weight="700" class="nd-txt-strong">风险语义本体</text>
+    <text x="240" y="178" text-anchor="middle" font-size="10.5" class="nd-mut">对象 · 属性 · 规则</text>
+    <text x="240" y="195" text-anchor="middle" font-size="10" class="nd-gold">SAP × Sayari 双引擎</text>
+  </g>
+
+  <!-- 右侧：风险计算与决策输出 -->
+  <g stroke="url(#ocFlow1)" stroke-width="1.6" stroke-dasharray="5 5" class="oc-dash">
+    <path id="p5" d="M296 134 C326 124 328 76 352 76"/>
+    <path id="p6" d="M296 156 L352 156"/>
+    <path id="p7" d="M296 178 C326 188 328 236 352 236"/>
+  </g>
+  <circle r="3.2" fill="#fde68a"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#p5"/></animateMotion></circle>
+  <circle r="3.2" fill="#2dd4bf"><animateMotion dur="2.4s" begin="-0.9s" repeatCount="indefinite"><mpath href="#p6"/></animateMotion></circle>
+  <circle r="3.2" fill="#38bdf8"><animateMotion dur="2.9s" begin="-1.6s" repeatCount="indefinite"><mpath href="#p7"/></animateMotion></circle>
+
+  <g font-family="-apple-system,PingFang SC,sans-serif" font-size="11" font-weight="600">
+    <rect x="352" y="54" width="90" height="44" rx="11" class="nd-out"/>
+    <text x="397" y="74" text-anchor="middle" class="nd-txt">主体穿透</text>
+    <text x="397" y="89" text-anchor="middle" font-size="9.5" class="nd-mut">UBO / 制裁</text>
+
+    <rect x="352" y="134" width="90" height="44" rx="11" class="nd-out nd-out-gold"/>
+    <text x="397" y="154" text-anchor="middle" class="nd-txt-strong">规则评估</text>
+    <text x="397" y="169" text-anchor="middle" font-size="9.5" class="nd-gold">指标实时算</text>
+
+    <rect x="352" y="214" width="90" height="44" rx="11" class="nd-out"/>
+    <text x="397" y="234" text-anchor="middle" class="nd-txt">分级拦截</text>
+    <text x="397" y="249" text-anchor="middle" font-size="9.5" class="nd-mut">审批 / 放行</text>
+  </g>
+
+  <!-- 底部反馈闭环 -->
+  <path id="p8" d="M397 258 C397 294 240 298 240 210" stroke="#38bdf8" stroke-opacity="0.42" stroke-width="1.3" stroke-dasharray="4 4"/>
+  <circle r="2.6" fill="#fde68a"><animateMotion dur="4.2s" repeatCount="indefinite"><mpath href="#p8"/></animateMotion></circle>
+  <text x="318" y="294" text-anchor="middle" font-size="10" class="nd-mut">风险复盘回写本体规则库</text>
+</svg>
+            </div>
+          </div>
+        </section>
+        
+
+  <section aria-label="历史洞察档案库">
+    <div class="sec-bar">
+      <div class="sec-l">
+        <h2 class="sec-title serif">全部历史密报</h2>
+        <span id="countLabel" class="sec-count">共 1 期 · 按发布时间倒序</span>
+      </div>
+      <div class="sec-controls">
+        <div class="filter-row" id="topicFilters">
+          <button class="f-chip on" data-topic="all">全部密报</button><button class="f-chip" data-topic="本体工程">本体工程</button><button class="f-chip" data-topic="销售风控">销售风控</button><button class="f-chip" data-topic="企业落地">企业落地</button>
+        </div>
+        <div class="view-seg" id="viewSeg">
+          <button class="on" data-view="grid" type="button">卡片视图</button>
+          <button data-view="timeline" type="button">时间线</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="arch-grid" id="archGrid">
+      
+        <a class="arch-card glass-rim" href="reports/2026-12-26-ontology-sales-risk.html" data-archive-item data-topics="本体工程,销售风控,企业落地" data-search="ai 辅助销售风控：业界本体实现谱系与 sap / sayari 深度调研 面向业务机会、报价单、商务申请与订单四类单据，系统拆解本体驱动的风险指标与规则计算范式，深挖 sap 与 sayari 原生能力及组合落地方案。 sap sayari palantir quantexa moody&#x27;s neo4j 本体工程 销售风控 企业落地 业界 8 家代表厂商分化为四大实现范式：本体原生决策（palantir）、实体解析图谱（quantexa/sayari）、erp 语义双层（sap）与可组合图数据库（neo4j/stardog）。 sap 原生具备 bdc 业务数据云 + knowledge graph engine + grc 风险管理双层能力，擅长内部单据口径统一与规则管控，但外部股权穿透需补强。 sayari 在外部主体风险、ubo 实控人穿透与制裁图谱上具备独家数据壁垒，与 sap 内部单据本体形成天然的「内单据 × 外主体」黄金互补。">
+          <div class="c-top">
+            <div class="c-id"><span class="c-issue">NO.01</span><span class="c-date">2026-12-26</span><span class="c-new">LATEST</span></div>
+            <div class="c-tags"><span class="c-tag">本体工程</span><span class="c-tag">销售风控</span><span class="c-tag">企业落地</span></div>
+          </div>
+          <h3 class="c-title serif">AI 辅助销售风控：业界本体实现谱系与 SAP / Sayari 深度调研</h3>
+          <p class="c-quote">业界 8 家代表厂商分化为四大实现范式：本体原生决策（Palantir）、实体解析图谱（Quantexa/Sayari）、ERP 语义双层（SAP）与可组合图数据库（Neo4j/Stardog）。</p>
+          <div class="c-foot">
+            <div class="c-vendors"><span class="c-vendor">SAP</span><span class="c-vendor">Sayari</span><span class="c-vendor">Palantir</span><span class="c-vendor">Quantexa</span><span class="c-vendor">Moody&#x27;s</span></div>
+            <span class="c-go">阅读报告 ↗</span>
+          </div>
+        </a>
+        
+    </div>
+    <div class="tl-list" id="tlList">
+      
+        <a class="tl-row glass-rim" href="reports/2026-12-26-ontology-sales-risk.html" data-archive-item data-topics="本体工程,销售风控,企业落地" data-search="ai 辅助销售风控：业界本体实现谱系与 sap / sayari 深度调研 面向业务机会、报价单、商务申请与订单四类单据，系统拆解本体驱动的风险指标与规则计算范式，深挖 sap 与 sayari 原生能力及组合落地方案。 sap sayari palantir quantexa moody&#x27;s neo4j 本体工程 销售风控 企业落地 业界 8 家代表厂商分化为四大实现范式：本体原生决策（palantir）、实体解析图谱（quantexa/sayari）、erp 语义双层（sap）与可组合图数据库（neo4j/stardog）。 sap 原生具备 bdc 业务数据云 + knowledge graph engine + grc 风险管理双层能力，擅长内部单据口径统一与规则管控，但外部股权穿透需补强。 sayari 在外部主体风险、ubo 实控人穿透与制裁图谱上具备独家数据壁垒，与 sap 内部单据本体形成天然的「内单据 × 外主体」黄金互补。">
+          <span class="tl-issue">NO.01</span>
+          <span class="tl-date">2026-12-26</span>
+          <span class="tl-main">
+            <strong class="serif">AI 辅助销售风控：业界本体实现谱系与 SAP / Sayari 深度调研</strong>
+            <small>业界 8 家代表厂商分化为四大实现范式：本体原生决策（Palantir）、实体解析图谱（Quantexa/Sayari）、ERP 语义双层（SAP）与可组合图数据库（Neo4j/Stardog）。</small>
+          </span>
+          <span class="tl-tags"><span class="c-tag">本体工程</span><span class="c-tag">销售风控</span><span class="c-tag">企业落地</span></span>
+          <span class="tl-go">进入 ↗</span>
+        </a>
+        
+    </div>
+    <div id="emptyState" class="empty-state">未找到匹配的洞察报告，试试切换专题或清空搜索词。</div>
+  </section>
+
+  <footer>
+    <span>译霖科技 · 霖间密报独立研究库（共收录 1 篇深度动态调研报告）</span>
+    <span>姊妹站：<a href="https://xiaoyi9896.github.io/AI-Daily-Brief/" target="_blank" rel="noopener">译霖 AI 日报 ↗</a></span>
+  </footer>
+</main>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var raf = 0;
+  function updScroll() {
+    raf = 0;
+    var max = Math.max(1, root.scrollHeight - window.innerHeight);
+    root.style.setProperty("--yl-sp", Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4));
+  }
+  window.addEventListener("scroll", function(){ if (!raf) raf = requestAnimationFrame(updScroll); }, { passive: true });
+  window.addEventListener("resize", updScroll, { passive: true });
+  updScroll();
+
+  document.addEventListener("pointermove", function(e){
+    var el = e.target && e.target.closest ? e.target.closest(".glass-rim") : null;
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
+    el.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+  }, { passive: true });
+
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    localStorage.setItem("yl-insights-theme", next);
+  });
+
+  var activeTopic = "all";
+  var qInput = document.getElementById("qInput");
+  var countLabel = document.getElementById("countLabel");
+  var emptyState = document.getElementById("emptyState");
+
+  function applyFilter() {
+    var q = (qInput.value || "").trim().toLowerCase();
+    var gridItems = document.querySelectorAll("#archGrid [data-archive-item]");
+    var tlItems = document.querySelectorAll("#tlList [data-archive-item]");
+    var visible = 0;
+    gridItems.forEach(function(el, i){
+      var topics = (el.getAttribute("data-topics") || "").split(",");
+      var hay = el.getAttribute("data-search") || "";
+      var ok = (activeTopic === "all" || topics.indexOf(activeTopic) !== -1) && (!q || hay.indexOf(q) !== -1);
+      el.style.display = ok ? "" : "none";
+      if (tlItems[i]) tlItems[i].style.display = ok ? "" : "none";
+      if (ok) visible++;
+    });
+    countLabel.textContent = "显示 " + visible + " / 1 期 · 按发布时间倒序";
+    emptyState.style.display = visible === 0 ? "block" : "none";
+  }
+
+  document.getElementById("topicFilters").addEventListener("click", function(e){
+    var btn = e.target.closest(".f-chip");
+    if (!btn) return;
+    document.querySelectorAll("#topicFilters .f-chip").forEach(function(b){ b.classList.remove("on"); });
+    btn.classList.add("on");
+    activeTopic = btn.getAttribute("data-topic") || "all";
+    applyFilter();
+  });
+  qInput.addEventListener("input", applyFilter);
+
+  document.getElementById("viewSeg").addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    document.querySelectorAll("#viewSeg button").forEach(function(b){ b.classList.remove("on"); });
+    btn.classList.add("on");
+    var v = btn.getAttribute("data-view");
+    document.getElementById("archGrid").classList.toggle("off", v === "timeline");
+    document.getElementById("tlList").classList.toggle("on", v === "timeline");
+  });
+})();
+</script>
 </body>
 </html>
