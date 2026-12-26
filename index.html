@@ -17,15 +17,15 @@
 :root {
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
-  --bg: #031018;
-  --ink: #ecf7fb;
-  --mut: #8db3c4;
-  --ac: #22d3ee;
-  --ac2: #2dd4bf;
-  --gold: #fbbf24;
-  --ln: rgba(125, 211, 252, 0.14);
-  --card: rgba(6, 24, 36, 0.64);
-  --card-h: rgba(9, 32, 48, 0.78);
+  --bg: #06283c;
+  --ink: #f4fcff;
+  --mut: #b6e0ef;
+  --ac: #38e8ff;
+  --ac2: #34ebd2;
+  --gold: #fde68a;
+  --ln: rgba(186, 246, 255, 0.26);
+  --card: rgba(7, 44, 64, 0.42);
+  --card-h: rgba(10, 56, 80, 0.56);
 }
 [data-theme=light] {
   --bg: #edf6f9;
@@ -56,112 +56,120 @@ a { color: inherit; text-decoration: none; }
 .oc-world {
   position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
   background:
-    radial-gradient(62vmax 44vmax at 74% -6%, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.09) 38%, transparent 70%),
-    radial-gradient(50vmax 38vmax at 22% 18%, rgba(45, 212, 191, 0.16) 0%, rgba(13, 148, 136, 0.05) 48%, transparent 74%),
-    radial-gradient(58vmax 46vmax at 82% 88%, rgba(2, 132, 199, 0.18) 0%, transparent 66%),
-    linear-gradient(180deg, #020c14 0%, #051c2c 48%, #020d16 100%);
+    radial-gradient(82vmax 50vmax at 62% -12%, rgba(240, 254, 255, 0.70) 0%, rgba(72, 232, 255, 0.46) 24%, rgba(14, 165, 233, 0.20) 52%, transparent 78%),
+    radial-gradient(66vmax 44vmax at 26% -2%, rgba(94, 234, 212, 0.42) 0%, rgba(20, 184, 166, 0.18) 44%, transparent 76%),
+    radial-gradient(58vmax 46vmax at 86% 68%, rgba(14, 165, 233, 0.24) 0%, transparent 68%),
+    linear-gradient(180deg, #1385a8 0%, #0d668c 22%, #084364 54%, #04253d 100%);
 }
 [data-theme=light] .oc-world {
   background:
-    radial-gradient(62vmax 44vmax at 74% -4%, rgba(56, 189, 248, 0.26) 0%, rgba(186, 230, 253, 0.18) 42%, transparent 72%),
-    radial-gradient(52vmax 40vmax at 18% 16%, rgba(94, 234, 212, 0.22) 0%, transparent 68%),
-    radial-gradient(54vmax 42vmax at 80% 88%, rgba(253, 230, 138, 0.16) 0%, transparent 68%),
-    linear-gradient(180deg, #e6f4f9 0%, #f1f8fb 52%, #e8f3f8 100%);
+    radial-gradient(72vmax 46vmax at 68% -8%, rgba(255, 255, 255, 0.90) 0%, rgba(125, 230, 255, 0.46) 34%, transparent 74%),
+    radial-gradient(56vmax 42vmax at 22% 10%, rgba(94, 234, 212, 0.36) 0%, transparent 70%),
+    radial-gradient(54vmax 42vmax at 82% 84%, rgba(253, 230, 138, 0.22) 0%, transparent 68%),
+    linear-gradient(180deg, #d7f2fa 0%, #eaf8fc 48%, #e2f4f9 100%);
 }
 html[data-sun-phase="morning"] .oc-world { filter: saturate(1.06) hue-rotate(-3deg); }
-html[data-sun-phase="noon"] .oc-world { filter: brightness(1.04) saturate(0.98); }
+html[data-sun-phase="noon"] .oc-world { filter: brightness(1.06) saturate(1.02); }
 html[data-sun-phase="dusk"] .oc-world { filter: saturate(1.10) hue-rotate(4deg); }
 
-/* 海面柔和焦散波光层 */
+/* 贴近海面的清透波光折射层 + 晃动焦散亮带 */
 .oc-caustics {
-  position: absolute; top: -12vh; left: -10vw; right: -10vw; height: 48vh;
+  position: absolute; top: -8vh; left: -12vw; right: -12vw; height: 42vh;
   background:
-    radial-gradient(ellipse 38% 60% at 72% 10%, rgba(224, 247, 250, 0.26) 0%, rgba(34, 211, 238, 0.12) 44%, transparent 75%),
-    radial-gradient(ellipse 28% 52% at 48% 6%, rgba(45, 212, 191, 0.16) 0%, transparent 72%),
-    radial-gradient(ellipse 24% 48% at 86% 18%, rgba(254, 243, 199, 0.14) 0%, transparent 70%);
-  filter: blur(34px);
+    radial-gradient(ellipse 48% 54% at 62% 2%, rgba(255, 255, 255, 0.78) 0%, rgba(145, 245, 255, 0.42) 38%, transparent 74%),
+    radial-gradient(ellipse 36% 46% at 36% 0%, rgba(153, 246, 228, 0.52) 0%, rgba(45, 212, 191, 0.20) 46%, transparent 72%),
+    radial-gradient(ellipse 30% 42% at 84% 6%, rgba(254, 249, 195, 0.42) 0%, transparent 68%),
+    repeating-linear-gradient(108deg, rgba(240, 254, 255, 0.16) 0px, rgba(240, 254, 255, 0.16) 14px, transparent 14px, transparent 44px);
+  filter: blur(15px);
   mix-blend-mode: screen;
-  animation: ocSurfaceDrift 26s ease-in-out infinite;
+  animation: ocSurfaceDrift 22s ease-in-out infinite;
 }
-[data-theme=light] .oc-caustics { mix-blend-mode: normal; opacity: 0.72; }
+[data-theme=light] .oc-caustics { mix-blend-mode: normal; opacity: 0.78; }
 @keyframes ocSurfaceDrift {
-  0%, 100% { transform: translateX(8vw) scale(1); opacity: 0.84; }
-  50% { transform: translateX(-12vw) scale(1.08); opacity: 1; }
+  0%, 100% { transform: translateX(7vw) scale(1.02); opacity: 0.92; }
+  50% { transform: translateX(-10vw) scale(1.08); opacity: 1; }
 }
 
 /* 滚动视差光柱舞台 */
 .oc-beam-stage {
-  position: absolute; inset: -6vh -6vw; transform-origin: 72% 0%;
+  position: absolute; inset: -6vh -6vw; transform-origin: 68% 0%;
   transform: rotate(calc(var(--yl-sp, 0) * -4.2deg)) translate3d(calc(var(--yl-sp, 0) * -3vw), calc(var(--yl-sp, 0) * -2vh), 0);
   transition: transform 0.14s linear;
 }
 
-/* 6 束穿透深海的水下丁达尔光柱（潮汐时光大跨度推移） */
+/* 6 束贴海面超透亮水下丁达尔光柱（明亮清透、大跨度潮汐扫射） */
 .oc-beam {
-  position: absolute; top: -22vh; transform-origin: top center;
+  position: absolute; top: -20vh; transform-origin: top center;
   mix-blend-mode: screen; will-change: transform, opacity;
 }
 [data-theme=light] .oc-beam { mix-blend-mode: normal; }
 
 .oc-b1 {
-  left: 68%; width: 270px; height: 152vh;
-  background: linear-gradient(180deg, rgba(224, 247, 250, 0.36) 0%, rgba(56, 189, 248, 0.20) 34%, rgba(45, 212, 191, 0.07) 68%, transparent 100%);
-  filter: blur(22px);
-  animation: ocSweepA 23s ease-in-out infinite;
+  left: 60%; width: 260px; height: 158vh;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(196, 250, 255, 0.70) 22%, rgba(56, 224, 255, 0.38) 52%, rgba(45, 212, 191, 0.12) 82%, transparent 100%);
+  filter: blur(13px);
+  animation: ocSweep1 24s ease-in-out infinite;
 }
 .oc-b2 {
-  left: 55%; width: 155px; height: 148vh;
-  background: linear-gradient(180deg, rgba(207, 250, 254, 0.32) 0%, rgba(34, 211, 238, 0.15) 38%, rgba(253, 230, 138, 0.05) 72%, transparent 100%);
-  filter: blur(15px);
-  animation: ocSweepB 27s ease-in-out -6s infinite;
+  left: 42%; width: 185px; height: 150vh;
+  background: linear-gradient(180deg, rgba(248, 254, 255, 0.90) 0%, rgba(145, 242, 255, 0.62) 26%, rgba(45, 212, 191, 0.28) 58%, transparent 96%);
+  filter: blur(11px);
+  animation: ocSweep2 20s ease-in-out infinite;
 }
 .oc-b3 {
-  left: 78%; width: 130px; height: 142vh;
-  background: linear-gradient(180deg, rgba(254, 249, 195, 0.28) 0%, rgba(56, 189, 248, 0.14) 42%, transparent 84%);
-  filter: blur(14px);
-  animation: ocPass 19s linear -3s infinite;
+  left: 76%; width: 148px; height: 146vh;
+  background: linear-gradient(180deg, rgba(254, 252, 232, 0.88) 0%, rgba(165, 243, 252, 0.56) 28%, rgba(56, 189, 248, 0.24) 62%, transparent 98%);
+  filter: blur(10px);
+  animation: ocSweep3 27s ease-in-out infinite;
 }
 .oc-b4 {
-  left: 42%; width: 195px; height: 144vh;
-  background: linear-gradient(180deg, rgba(165, 243, 252, 0.24) 0%, rgba(45, 212, 191, 0.10) 46%, transparent 86%);
-  filter: blur(25px);
-  animation: ocSweepA 31s ease-in-out -14s infinite;
+  left: 22%; width: 210px; height: 152vh;
+  background: linear-gradient(180deg, rgba(242, 254, 255, 0.80) 0%, rgba(94, 234, 212, 0.48) 30%, rgba(56, 189, 248, 0.20) 66%, transparent 100%);
+  filter: blur(14px);
+  animation: ocSweep4 30s ease-in-out infinite;
 }
 .oc-b5 {
-  left: 50%; width: 108px; height: 138vh;
-  background: linear-gradient(180deg, rgba(186, 230, 253, 0.26) 0%, rgba(56, 189, 248, 0.08) 48%, transparent 82%);
-  filter: blur(16px);
-  animation: ocPass 25s linear -12s infinite;
+  left: 88%; width: 120px; height: 142vh;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(125, 238, 255, 0.52) 30%, transparent 88%);
+  filter: blur(8px);
+  animation: ocPass1 19s linear infinite;
 }
 .oc-b6 {
-  left: 63%; width: 64px; height: 136vh;
-  background: linear-gradient(180deg, rgba(240, 253, 255, 0.44) 0%, rgba(103, 232, 249, 0.18) 38%, transparent 76%);
-  filter: blur(9px);
-  animation: ocPass 16s linear -8s infinite;
+  left: 52%; width: 98px; height: 144vh;
+  background: linear-gradient(180deg, rgba(255, 254, 240, 0.92) 0%, rgba(165, 243, 252, 0.56) 26%, rgba(45, 212, 191, 0.20) 62%, transparent 92%);
+  filter: blur(7px);
+  animation: ocPass2 23s linear -8s infinite;
 }
 
-[data-theme=light] .oc-b1 { background: linear-gradient(180deg, rgba(56, 189, 248, 0.30) 0%, rgba(186, 230, 253, 0.18) 44%, transparent 84%); }
-[data-theme=light] .oc-b2 { background: linear-gradient(180deg, rgba(45, 212, 191, 0.26) 0%, rgba(165, 243, 252, 0.14) 48%, transparent 84%); }
-[data-theme=light] .oc-b3 { background: linear-gradient(180deg, rgba(253, 224, 104, 0.28) 0%, rgba(125, 211, 252, 0.14) 45%, transparent 80%); }
-[data-theme=light] .oc-b6 { background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(186, 230, 253, 0.24) 40%, transparent 76%); }
+@keyframes ocSweep1 {
+  0%, 100% { transform: translateX(10vw) rotate(32deg); opacity: 0.95; }
+  50% { transform: translateX(-16vw) rotate(14deg); opacity: 1; }
+}
+@keyframes ocSweep2 {
+  0%, 100% { transform: translateX(12vw) rotate(26deg); opacity: 0.90; }
+  50% { transform: translateX(-14vw) rotate(10deg); opacity: 1; }
+}
+@keyframes ocSweep3 {
+  0%, 100% { transform: translateX(8vw) rotate(36deg); opacity: 0.88; }
+  50% { transform: translateX(-18vw) rotate(18deg); opacity: 1; }
+}
+@keyframes ocSweep4 {
+  0%, 100% { transform: translateX(14vw) rotate(22deg); opacity: 0.80; }
+  50% { transform: translateX(-12vw) rotate(8deg); opacity: 0.96; }
+}
+@keyframes ocPass1 {
+  0% { transform: translateX(18vw) rotate(36deg); opacity: 0; }
+  16% { opacity: 0.95; }
+  80% { opacity: 0.85; }
+  100% { transform: translateX(-52vw) rotate(14deg); opacity: 0; }
+}
+@keyframes ocPass2 {
+  0% { transform: translateX(26vw) rotate(30deg); opacity: 0; }
+  18% { opacity: 0.98; }
+  78% { opacity: 0.88; }
+  100% { transform: translateX(-46vw) rotate(12deg); opacity: 0; }
+}
 
-@keyframes ocSweepA {
-  0%, 100% { opacity: 0.60; transform: translateX(14vw) rotate(39deg) scaleX(0.92); }
-  50% { opacity: 1; transform: translateX(-16vw) rotate(17deg) scaleX(1.12); }
-}
-@keyframes ocSweepB {
-  0%, 100% { opacity: 0.56; transform: translateX(-14vw) rotate(15deg) scaleX(0.95); }
-  50% { opacity: 0.96; transform: translateX(15vw) rotate(37deg) scaleX(1.10); }
-}
-@keyframes ocPass {
-  0% { opacity: 0; transform: translateX(24vw) rotate(41deg) scaleX(0.86); }
-  18% { opacity: 0.92; }
-  56% { opacity: 1; transform: translateX(-2vw) rotate(25deg) scaleX(1.10); }
-  84% { opacity: 0.78; }
-  100% { opacity: 0; transform: translateX(-28vw) rotate(12deg) scaleX(0.88); }
-}
-
-/* 深海悬浮发光微粒（缓缓上浮） */
 .oc-motes { position: absolute; inset: 0; overflow: hidden; }
 .oc-mote {
   position: absolute; border-radius: 50%; opacity: 0; will-change: transform, opacity;
@@ -450,26 +458,42 @@ footer a { color: var(--ac); }
     <div class="oc-beam oc-b6"></div>
   </div>
   <div class="oc-motes">
-    <span class="oc-mote oc-mote-c" style="left:68%;top:12%;width:3.2px;height:3.2px;--d:15s;--dl:-2s;--op:0.52;"></span>
-    <span class="oc-mote oc-mote-g" style="left:74%;top:24%;width:2.5px;height:2.5px;--d:18s;--dl:-6s;--op:0.42;"></span>
-    <span class="oc-mote oc-mote-c" style="left:62%;top:18%;width:3.6px;height:3.6px;--d:20s;--dl:-9s;--op:0.54;"></span>
-    <span class="oc-mote oc-mote-c" style="left:55%;top:30%;width:2.2px;height:2.2px;--d:16s;--dl:-4s;--op:0.38;"></span>
-    <span class="oc-mote oc-mote-g" style="left:80%;top:16%;width:2.8px;height:2.8px;--d:17s;--dl:-11s;--op:0.46;"></span>
-    <span class="oc-mote oc-mote-c" style="left:48%;top:22%;width:3.2px;height:3.2px;--d:22s;--dl:-7s;--op:0.4;"></span>
-    <span class="oc-mote oc-mote-c" style="left:65%;top:42%;width:2.6px;height:2.6px;--d:19s;--dl:-13s;--op:0.48;"></span>
-    <span class="oc-mote oc-mote-g" style="left:72%;top:54%;width:3.4px;height:3.4px;--d:23s;--dl:-5s;--op:0.44;"></span>
-    <span class="oc-mote oc-mote-c" style="left:58%;top:48%;width:2.0px;height:2.0px;--d:15s;--dl:-8s;--op:0.36;"></span>
-    <span class="oc-mote oc-mote-c" style="left:42%;top:36%;width:2.8px;height:2.8px;--d:21s;--dl:-15s;--op:0.38;"></span>
-    <span class="oc-mote oc-mote-c" style="left:77%;top:38%;width:2.4px;height:2.4px;--d:17s;--dl:-3s;--op:0.5;"></span>
-    <span class="oc-mote oc-mote-g" style="left:51%;top:60%;width:3.0px;height:3.0px;--d:24s;--dl:-10s;--op:0.38;"></span>
-    <span class="oc-mote oc-mote-c" style="left:64%;top:68%;width:2.2px;height:2.2px;--d:20s;--dl:-12s;--op:0.34;"></span>
-    <span class="oc-mote oc-mote-c" style="left:36%;top:28%;width:2.6px;height:2.6px;--d:22s;--dl:-6s;--op:0.32;"></span>
-    <span class="oc-mote oc-mote-g" style="left:84%;top:30%;width:2.2px;height:2.2px;--d:18s;--dl:-14s;--op:0.4;"></span>
-    <span class="oc-mote oc-mote-c" style="left:46%;top:52%;width:3.2px;height:3.2px;--d:25s;--dl:-9s;--op:0.36;"></span>
-    <span class="oc-mote oc-mote-c" style="left:60%;top:28%;width:2.6px;height:2.6px;--d:16s;--dl:-1s;--op:0.52;"></span>
-    <span class="oc-mote oc-mote-g" style="left:70%;top:46%;width:2.8px;height:2.8px;--d:21s;--dl:-16s;--op:0.44;"></span>
-    <span class="oc-mote oc-mote-c" style="left:24%;top:44%;width:2.4px;height:2.4px;--d:23s;--dl:-8s;--op:0.32;"></span>
-    <span class="oc-mote oc-mote-g" style="left:18%;top:66%;width:3.0px;height:3.0px;--d:26s;--dl:-12s;--op:0.3;"></span>
+    <span class="oc-mote oc-mote-c" style="left:70%;top:12%;width:3.8px;height:3.8px;--d:15s;--dl:-1s;--op:0.68;"></span>
+    <span class="oc-mote oc-mote-c" style="left:64%;top:20%;width:2.4px;height:2.4px;--d:17s;--dl:-4s;--op:0.56;"></span>
+    <span class="oc-mote oc-mote-g" style="left:76%;top:18%;width:4.2px;height:4.2px;--d:18s;--dl:-7s;--op:0.62;"></span>
+    <span class="oc-mote oc-mote-c" style="left:56%;top:26%;width:2.8px;height:2.8px;--d:19s;--dl:-2s;--op:0.58;"></span>
+    <span class="oc-mote oc-mote-c" style="left:48%;top:18%;width:3.2px;height:3.2px;--d:20s;--dl:-6s;--op:0.54;"></span>
+    <span class="oc-mote oc-mote-c" style="left:62%;top:32%;width:2.0px;height:2.0px;--d:14s;--dl:-9s;--op:0.52;"></span>
+    <span class="oc-mote oc-mote-g" style="left:82%;top:24%;width:2.6px;height:2.6px;--d:16s;--dl:-3s;--op:0.56;"></span>
+    <span class="oc-mote oc-mote-c" style="left:40%;top:28%;width:3.8px;height:3.8px;--d:21s;--dl:-8s;--op:0.52;"></span>
+    <span class="oc-mote oc-mote-c" style="left:72%;top:38%;width:2.2px;height:2.2px;--d:15s;--dl:-5s;--op:0.54;"></span>
+    <span class="oc-mote oc-mote-c" style="left:52%;top:40%;width:3.0px;height:3.0px;--d:18s;--dl:-11s;--op:0.56;"></span>
+    <span class="oc-mote oc-mote-g" style="left:68%;top:46%;width:4.0px;height:4.0px;--d:22s;--dl:-13s;--op:0.58;"></span>
+    <span class="oc-mote oc-mote-c" style="left:34%;top:22%;width:2.4px;height:2.4px;--d:19s;--dl:-4s;--op:0.48;"></span>
+    <span class="oc-mote oc-mote-c" style="left:78%;top:50%;width:2.6px;height:2.6px;--d:17s;--dl:-7s;--op:0.5;"></span>
+    <span class="oc-mote oc-mote-c" style="left:44%;top:52%;width:3.4px;height:3.4px;--d:20s;--dl:-9s;--op:0.52;"></span>
+    <span class="oc-mote oc-mote-c" style="left:60%;top:56%;width:2.2px;height:2.2px;--d:16s;--dl:-2s;--op:0.5;"></span>
+    <span class="oc-mote oc-mote-c" style="left:28%;top:40%;width:2.8px;height:2.8px;--d:23s;--dl:-12s;--op:0.46;"></span>
+    <span class="oc-mote oc-mote-g" style="left:86%;top:36%;width:3.0px;height:3.0px;--d:18s;--dl:-6s;--op:0.52;"></span>
+    <span class="oc-mote oc-mote-c" style="left:50%;top:64%;width:3.6px;height:3.6px;--d:21s;--dl:-14s;--op:0.48;"></span>
+    <span class="oc-mote oc-mote-c" style="left:66%;top:68%;width:2.4px;height:2.4px;--d:19s;--dl:-5s;--op:0.46;"></span>
+    <span class="oc-mote oc-mote-c" style="left:38%;top:66%;width:2.8px;height:2.8px;--d:22s;--dl:-8s;--op:0.44;"></span>
+    <span class="oc-mote oc-mote-g" style="left:74%;top:72%;width:2.0px;height:2.0px;--d:17s;--dl:-10s;--op:0.46;"></span>
+    <span class="oc-mote oc-mote-c" style="left:22%;top:54%;width:3.2px;height:3.2px;--d:24s;--dl:-15s;--op:0.42;"></span>
+    <span class="oc-mote oc-mote-c" style="left:58%;top:76%;width:2.6px;height:2.6px;--d:20s;--dl:-3s;--op:0.44;"></span>
+    <span class="oc-mote oc-mote-c" style="left:84%;top:60%;width:2.2px;height:2.2px;--d:18s;--dl:-9s;--op:0.44;"></span>
+    <span class="oc-mote oc-mote-c" style="left:16%;top:34%;width:2.4px;height:2.4px;--d:21s;--dl:-7s;--op:0.42;"></span>
+    <span class="oc-mote oc-mote-g" style="left:90%;top:44%;width:2.6px;height:2.6px;--d:19s;--dl:-4s;--op:0.46;"></span>
+    <span class="oc-mote oc-mote-c" style="left:46%;top:80%;width:2.8px;height:2.8px;--d:23s;--dl:-11s;--op:0.4;"></span>
+    <span class="oc-mote oc-mote-c" style="left:64%;top:84%;width:2.2px;height:2.2px;--d:20s;--dl:-6s;--op:0.4;"></span>
+    <span class="oc-mote oc-mote-c" style="left:32%;top:78%;width:2.4px;height:2.4px;--d:25s;--dl:-13s;--op:0.38;"></span>
+    <span class="oc-mote oc-mote-c" style="left:70%;top:24%;width:1.8px;height:1.8px;--d:13s;--dl:-2s;--op:0.66;"></span>
+    <span class="oc-mote oc-mote-g" style="left:58%;top:16%;width:1.8px;height:1.8px;--d:14s;--dl:-5s;--op:0.62;"></span>
+    <span class="oc-mote oc-mote-c" style="left:46%;top:32%;width:1.8px;height:1.8px;--d:15s;--dl:-8s;--op:0.58;"></span>
+    <span class="oc-mote oc-mote-c" style="left:74%;top:32%;width:1.8px;height:1.8px;--d:13s;--dl:-1s;--op:0.62;"></span>
+    <span class="oc-mote oc-mote-c" style="left:61%;top:42%;width:1.8px;height:1.8px;--d:14s;--dl:-7s;--op:0.6;"></span>
+    <span class="oc-mote oc-mote-g" style="left:53%;top:48%;width:1.8px;height:1.8px;--d:15s;--dl:-3s;--op:0.56;"></span>
+    <span class="oc-mote oc-mote-c" style="left:37%;top:44%;width:1.8px;height:1.8px;--d:16s;--dl:-10s;--op:0.52;"></span>
   </div>
   <div class="oc-depth-mist"></div>
 </div>
