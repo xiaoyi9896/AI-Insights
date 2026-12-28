@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="description" content="系统拆解 2026 年业界基于 Linux 基金会 A2A 协议构建多 Agent 编排的协议内核、A2A × MCP 分层协同、大厂商业实现、生产断层与五大工程护栏。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2318181B'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' font-weight='700' fill='%23FAF9F5'%3E%E9%9C%96%3C/text%3E%3C/svg%3E">
+<title>业界基于 A2A 协议支撑的多 Agent 编排：技术架构、大厂实现与生产护栏 · 译霖密报</title>
+<style>
+:root{
+  color-scheme: light only;
+  --paper:#FAF9F5; --paper2:#F3F1E8; --card:#FFFFFF; --line:#E4E4E7; --line2:#D4D4D8;
+  --ink:#18181B; --body:#3F3F46; --muted:#71717A;
+  --c1:#1D4ED8; --c1s:#EFF6FF; --c1b:#BFDBFE;
+  --c2:#B45309; --c2s:#FFFBEB; --c2b:#FDE68A;
+  --c3:#047857; --c3s:#ECFDF5; --c3b:#A7F3D0;
+  --c4:#6D28D9; --c4s:#F5F3FF; --c4b:#DDD6FE;
+  --c5:#BE123C; --c5s:#FFF1F2; --c5b:#FECDD3;
+}
+html, body{ background:#FAF9F5 !important; color:#18181B; margin:0; scroll-behavior:smooth; }
+*{ box-sizing:border-box; }
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Segoe UI",sans-serif;
+  font-size:15px; line-height:1.72; color:var(--body); -webkit-font-smoothing:antialiased;
+}
+a{ color:var(--c1); text-decoration:none; }
+a:hover{ text-decoration:underline; }
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.86em; background:var(--paper2); border:1px solid var(--line);
+  border-radius:5px; padding:1px 5px; color:var(--ink);
+}
+/* Masthead */
+.masthead{
+  position:sticky; top:0; z-index:40;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.masthead-inner{
+  max-width:1240px; margin:0 auto; padding:11px 28px;
+  display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+}
+.mast-left{ display:flex; align-items:center; gap:9px; flex-wrap:wrap; }
+.brand-pill{
+  font-size:12px; font-weight:800; letter-spacing:.03em; color:#fff;
+  background:var(--ink); padding:4px 11px; border-radius:999px;
+}
+.topic-pill{
+  font-size:12px; font-weight:700; color:var(--c1);
+  background:var(--c1s); border:1px solid var(--c1b); padding:3px 10px; border-radius:999px;
+}
+.meta-pill{
+  font-size:11.5px; font-weight:600; color:var(--muted);
+  border:1px dashed var(--line2); padding:2px 9px; border-radius:999px;
+}
+.nav-pills{ display:flex; gap:6px; flex-wrap:wrap; }
+.nav-pills a{
+  font-size:12.5px; font-weight:600; color:var(--body);
+  background:var(--paper); border:1px solid var(--line); padding:4px 11px; border-radius:999px;
+}
+.nav-pills a:hover{ text-decoration:none; border-color:var(--c1b); color:var(--c1); background:#fff; }
+
+main{ max-width:1240px; margin:0 auto; padding:30px 28px 64px; }
+.kicker{ font-size:12px; font-weight:800; letter-spacing:.08em; color:var(--c1); text-transform:uppercase; }
+h1{ margin:8px 0 10px; font-size:32px; line-height:1.26; color:var(--ink); letter-spacing:-.015em; }
+.deck{ font-size:15.5px; color:var(--body); margin:0 0 20px; max-width:980px; }
+
+/* Semantic badges */
+.badge{
+  display:inline-block; font-size:11px; font-weight:700; line-height:1.4;
+  padding:2px 8px; border-radius:999px; white-space:nowrap; vertical-align:middle;
+}
+.b-off{ color:var(--c3); background:var(--c3s); border:1px solid var(--c3b); }
+.b-eng{ color:var(--c1); background:var(--c1s); border:1px solid var(--c1b); }
+.b-self{ color:var(--c2); background:var(--c2s); border:1px solid var(--c2b); }
+.b-paper{ color:var(--c4); background:var(--c4s); border:1px solid var(--c4b); }
+.b-sec{ color:var(--c5); background:var(--c5s); border:1px solid var(--c5b); }
+
+/* KPI Strip */
+.kpi-strip{
+  display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 26px;
+}
+@media(max-width:900px){ .kpi-strip{ grid-template-columns:repeat(2,1fr); } }
+.kpi{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:15px 16px;
+  box-shadow:0 1px 2px rgba(24,24,27,.03);
+}
+.kpi-num{ font-size:24px; font-weight:800; color:var(--ink); line-height:1.2; letter-spacing:-.02em; }
+.kpi-num.c1{ color:var(--c1); } .kpi-num.c2{ color:var(--c2); } .kpi-num.c3{ color:var(--c3); } .kpi-num.c4{ color:var(--c4); }
+.kpi-lbl{ font-size:12.5px; font-weight:700; color:var(--ink); margin-top:4px; }
+.kpi-note{ font-size:12px; color:var(--muted); margin-top:3px; line-height:1.45; }
+
+/* Executive Callout */
+.exec-box{
+  background:var(--card); border:1px solid var(--line); border-left:4px solid var(--c1);
+  border-radius:14px; padding:20px 22px; margin-bottom:32px;
+}
+.exec-head{ font-size:13px; font-weight:800; color:var(--c1); letter-spacing:.04em; margin-bottom:10px; }
+.exec-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+@media(max-width:900px){ .exec-grid{ grid-template-columns:1fr; } }
+.exec-item{ background:var(--paper); border:1px solid var(--line); border-radius:11px; padding:13px 15px; }
+.exec-item h4{ margin:0 0 6px; font-size:14.5px; color:var(--ink); }
+.exec-item p{ margin:0; font-size:13.5px; color:var(--body); }
+
+/* Section headers */
+section.blk{ margin-top:38px; scroll-margin-top:76px; }
+.sec-head{
+  display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  padding-bottom:10px; border-bottom:1px solid var(--line); margin-bottom:18px;
+}
+.sec-head h2{ margin:0; font-size:21px; color:var(--ink); display:flex; align-items:center; gap:9px; }
+.sec-num{
+  display:inline-flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:800; color:#fff; background:var(--ink);
+  width:24px; height:24px; border-radius:7px;
+}
+.sec-sub{ font-size:13px; color:var(--muted); }
+
+/* Cards & Grids */
+.grid-2{ display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+.grid-3{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+@media(max-width:960px){ .grid-2, .grid-3{ grid-template-columns:1fr; } }
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px;
+}
+.card h3{ margin:0 0 8px; font-size:16px; color:var(--ink); }
+.card p{ margin:0 0 10px; font-size:14px; }
+.card p:last-child{ margin-bottom:0; }
+
+/* Diagram Frames */
+.diag-card{
+  background:#FFFFFF; border:1px solid var(--line); border-radius:16px; padding:18px 20px;
+  margin-bottom:20px; box-shadow:0 2px 10px rgba(24,24,27,.03);
+}
+.diag-top{
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.diag-title{ font-size:15.5px; font-weight:800; color:var(--ink); }
+.diag-hint{ font-size:12px; color:var(--muted); }
+.diag-svg{ width:100%; height:auto; display:block; }
+.dash-flow{ animation: dashMove 18s linear infinite; }
+@keyframes dashMove{ to { stroke-dashoffset: -180; } }
+
+/* Interactive FSM Detail Bar */
+.fsm-node{ cursor:pointer; transition:filter .18s ease, transform .18s ease; }
+.fsm-node:hover{ filter:drop-shadow(0 3px 8px rgba(29,78,216,.22)); }
+.fsm-detail{
+  margin-top:12px; background:var(--paper); border:1px solid var(--line); border-radius:11px;
+  padding:12px 16px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  font-size:13.5px;
+}
+.fsm-detail strong{ color:var(--c1); }
+
+/* Timeline */
+.tl{ display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin:14px 0 20px; }
+@media(max-width:1024px){ .tl{ grid-template-columns:repeat(3,1fr); } }
+@media(max-width:600px){ .tl{ grid-template-columns:repeat(2,1fr); } }
+.tl-item{
+  background:var(--card); border:1px solid var(--line); border-top:3px solid var(--c1);
+  border-radius:11px; padding:11px 12px;
+}
+.tl-date{ font-size:11.5px; font-weight:800; color:var(--c1); }
+.tl-t{ font-size:13px; font-weight:700; color:var(--ink); margin:4px 0; line-height:1.35; }
+.tl-d{ font-size:12px; color:var(--muted); line-height:1.45; }
+
+/* Tabs */
+.tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.tab-btn{
+  cursor:pointer; font-size:13.5px; font-weight:700; padding:8px 15px; border-radius:10px;
+  background:var(--card); border:1px solid var(--line); color:var(--body); transition:all .15s;
+}
+.tab-btn:hover{ border-color:var(--c1b); color:var(--c1); }
+.tab-btn.active{ background:var(--c1); border-color:var(--c1); color:#fff; }
+.tab-panel{ display:none; }
+.tab-panel.active{ display:block; }
+
+/* Tables */
+.tbl-wrap{ overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; }
+table{ width:100%; border-collapse:collapse; font-size:13.5px; }
+th{
+  text-align:left; font-weight:700; color:var(--ink); background:var(--paper2);
+  padding:11px 13px; border-bottom:1px solid var(--line2); white-space:nowrap;
+}
+td{ padding:11px 13px; border-bottom:1px solid var(--line); vertical-align:top; }
+tr:last-child td{ border-bottom:none; }
+tr:hover td{ background:#FCFBF8; }
+
+/* Guardrails Red/Green Compare */
+.guard-row{
+  display:grid; grid-template-columns:1.05fr 1fr 1.15fr; gap:12px;
+  background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 16px;
+  margin-bottom:12px; align-items:start;
+}
+@media(max-width:900px){ .guard-row{ grid-template-columns:1fr; } }
+.g-bad{ background:var(--c5s); border:1px solid var(--c5b); border-radius:9px; padding:10px 12px; font-size:13px; }
+.g-bad b{ color:var(--c5); display:block; margin-bottom:3px; font-size:12px; }
+.g-good{ background:var(--c3s); border:1px solid var(--c3b); border-radius:9px; padding:10px 12px; font-size:13px; }
+.g-good b{ color:var(--c3); display:block; margin-bottom:3px; font-size:12px; }
+
+/* Case cards */
+.case-card{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px;
+  display:flex; flex-direction:column; gap:8px;
+}
+.case-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.case-title{ font-size:16px; font-weight:800; color:var(--ink); margin:0; }
+.case-meta{ font-size:12.5px; color:var(--muted); }
+.case-card ul{ margin:4px 0 0; padding-left:18px; font-size:13.5px; }
+.case-card li{ margin-bottom:5px; }
+
+/* Sources */
+.src-list{
+  background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 22px;
+  columns:2; column-gap:28px; font-size:13px;
+}
+@media(max-width:860px){ .src-list{ columns:1; } }
+.src-list ol{ margin:0; padding-left:18px; }
+.src-list li{ break-inside:avoid; margin-bottom:8px; }
+
+footer{
+  margin-top:46px; padding-top:18px; border-top:1px solid var(--line);
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  font-size:12.5px; color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="mast-left">
+      <a class="brand-pill" href="../index.html" style="text-decoration:none;">← 译霖密报 · NO.02</a>
+      <span class="topic-pill">A2A 多 Agent 编排</span>
+      <span class="meta-pill">2026-12-28 · 凌霜 × 姜妩 × 墨晨</span>
+    </div>
+    <nav class="nav-pills">
+      <a href="#s1">协议定位</a>
+      <a href="#s2">双层与状态机</a>
+      <a href="#s3">框架与大厂实现</a>
+      <a href="#s4">商业案例</a>
+      <a href="#s5">五大生产护栏</a>
+      <a href="#s6">一手来源</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="kicker">YILIN DEEP INSIGHT · REPORT NO.02 · AGENTIC INFRASTRUCTURE</div>
+  <h1>业界基于 A2A 协议支撑的多 Agent 编排：技术架构、大厂实现与生产护栏</h1>
+  <p class="deck">
+    系统拆解 Linux 基金会旗下 <strong>Agent2Agent（A2A）</strong> 协议在 2026 年底的真实落地形态：从 <code>a2a.proto</code> 协议内核与 8 态异步 Task 状态机，到 <strong>A2A × MCP 纵横分层边界</strong>，再到 Google / Salesforce MuleSoft / Microsoft / AWS / ServiceNow / SAP 与阿里云 / 腾讯云 / TikTok 的一线商业实现，以及绕过「v0.3/v1.0 版本断层」与「20–25 子 Agent 路由上限」的五大生产护栏。
+  </p>
+
+  <!-- 4 KPI Pills -->
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-num c1">150+ 家</div>
+      <div class="kpi-lbl">AAIF 统一治理生态</div>
+      <div class="kpi-note">合并 IBM ACP，与 MCP 同归 Linux 基金会 Agentic AI Foundation 治理</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num c2">v1.0 vs v0.3</div>
+      <div class="kpi-lbl">当前最大生产断层</div>
+      <div class="kpi-note">规范已至 v1.0.1，但 Gemini Enterprise / SAP / ServiceNow 生产端多跑 v0.3.0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num c3">20–25 个</div>
+      <div class="kpi-lbl">单 Broker 路由精度上限</div>
+      <div class="kpi-note">Salesforce 一线实测：超限后 LLM 路由掉精度，必须按业务域分层建 Broker</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-num c4">8 态 FSM</div>
+      <div class="kpi-lbl">有状态长任务契约</div>
+      <div class="kpi-note">原生支持 INPUT_REQUIRED / AUTH_REQUIRED 挂起恢复，非一次性同步 RPC</div>
+    </div>
+  </div>
+
+  <!-- 30s Executive Summary -->
+  <div class="exec-box">
+    <div class="exec-head">30 秒核心商业与架构判断</div>
+    <div class="exec-grid">
+      <div class="exec-item">
+        <h4>1. A2A 不是编排器，而是「跨边界通信总线」</h4>
+        <p>进程内仍靠 LangGraph / ADK 2.0 等确定性图工作流编排；只有跨越框架、团队、账号或企业边界时，才通过 A2A 委派黑盒专家 Agent，避免无谓的序列化与多跳延迟。</p>
+      </div>
+      <div class="exec-item">
+        <h4>2. 企业落地靠「控制面 + 托管代理 / A2A Bridge」</h4>
+        <p>头部厂商并不重写存量 Agent，而是在网关层前置托管 A2A Proxy（Google）或 A2A Bridge（MuleSoft），零代码把旧 Agentforce / Copilot 包装为合规 A2A 节点并统一收口鉴权审计。</p>
+      </div>
+      <div class="exec-item">
+        <h4>3. 从通信协议向「交易（AP2）」与「经验（CSP）」外延</h4>
+        <p>横向 A2A 委派意图、纵向 MCP 调用工具的分工已定型；PayPal × Google 已在 A2A 之上叠加 AP2 支付授权协议（60+ 机构），ServiceNow 12 月推出 CSP 试水跨 Agent 经验复用。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 1: Protocol Core & Timeline -->
+  <section class="blk" id="s1">
+    <div class="sec-head">
+      <h2><span class="sec-num">1</span> 协议定位、治理演进与 v1.0 三层内核</h2>
+      <span class="sec-sub">标准战已收束 · 单一权威规范 <code>a2a.proto</code></span>
+    </div>
+
+    <div class="tl">
+      <div class="tl-item"><div class="tl-date">2025-04-09</div><div class="tl-t">Google 联合 50+ 伙伴发布 A2A</div><div class="tl-d">补齐 MCP 之外的跨厂商 Agent 协作标准</div></div>
+      <div class="tl-item"><div class="tl-date">2025-06-23</div><div class="tl-t">捐赠 Linux 基金会</div><div class="tl-d">AWS/微软/Salesforce/SAP/ServiceNow 联合创始</div></div>
+      <div class="tl-item"><div class="tl-date">2025-08-26</div><div class="tl-t">合并 IBM ACP 协议</div><div class="tl-d">IBM 加入 TSC 第 8 席，终结标准分裂</div></div>
+      <div class="tl-item"><div class="tl-date">2026-03-12</div><div class="tl-t">A2A v1.0.0 稳定版发布</div><div class="tl-d">JWS 签名名片、多租户、三种等价传输绑定</div></div>
+      <div class="tl-item"><div class="tl-date">2026-08-17</div><div class="tl-t">与 MCP 同并入 AAIF</div><div class="tl-d">Linux 基金会旗下统一中立治理</div></div>
+      <div class="tl-item"><div class="tl-date">2026-12</div><div class="tl-t">150+ 机构与云厂 GA</div><div class="tl-d">Gemini Proxy / 腾讯云三合一网关 / 微软 RC</div></div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <h3>Layer 1 · 规范数据模型</h3>
+        <p>由单一文件 <code>a2a.proto</code> 生成 JSON Schema 与六大官方 SDK（Python / JS-TS / Java / Go / .NET / Rust），统一定义 <code>AgentCard</code>、<code>Task</code>、<code>Message</code>、<code>Part</code>（<code>TextPart</code> / 强 Schema <code>DataPart</code> / File）与最终交付物 <code>Artifact</code>。</p>
+      </div>
+      <div class="card">
+        <h3>Layer 2 · 11 个抽象操作与名片签名</h3>
+        <p>涵盖 <code>SendMessage</code>、<code>SendStreamingMessage</code>、<code>GetTask</code>、<code>ListTasks</code>、<code>CancelTask</code> 等。每个服务端在 <code>/.well-known/agent-card.json</code> 暴露能力名片，支持按 <strong>JCS (RFC 8785) + JWS (RFC 7515)</strong> 签名防篡改（注意：签名不防远端模型能力漂移，仍需 CI 契约测试）。</p>
+      </div>
+      <div class="card">
+        <h3>Layer 3 · 三种语义等价绑定</h3>
+        <p>① <strong>JSON-RPC 2.0 over HTTPS (+ SSE)</strong>：生态最广；② <strong>gRPC</strong>：适合已有 gRPC 微服务栈的高吞吐内网；③ <strong>HTTP+JSON/REST</strong>（<code>POST /message:send</code>）。生产端三大绑定并存，必须由网关做无感翻译。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Animated Diagrams -->
+  <section class="blk" id="s2">
+    <div class="sec-head">
+      <h2><span class="sec-num">2</span> 核心运行机理：A2A × MCP 纵横双层架构 &amp; 8 态 Task 状态机</h2>
+      <span class="sec-sub">动态拓扑预览 · 点击状态机节点查看编排器处理动作</span>
+    </div>
+
+    <!-- Diagram 1: A2A x MCP Horizontal vs Vertical -->
+    <div class="diag-card">
+      <div class="diag-top">
+        <div class="diag-title">图 1 · A2A（横向意图委派）× MCP（纵向确定性工具调用）双层协同架构</div>
+        <div class="diag-hint"><span class="badge b-eng">蓝线 = 横向 A2A 黑盒协作</span> <span class="badge b-off">绿线 = 纵向 MCP 私有工具</span></div>
+      </div>
+      <svg class="diag-svg" viewBox="0 0 1120 380" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A2A与MCP双层协同架构图">
+        <defs>
+          <pattern id="gGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" fill="none" stroke="#E4E4E7" stroke-opacity="0.55" stroke-width="1"/>
+          </pattern>
+          <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1L10 5L0 9Z" fill="#1D4ED8"/>
+          </marker>
+          <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0 1L10 5L0 9Z" fill="#047857"/>
+          </marker>
+        </defs>
+        <rect width="1120" height="380" rx="14" fill="#FCFBF8"/>
+        <rect width="1120" height="380" rx="14" fill="url(#gGrid)"/>
+
+        <!-- Top Control Plane -->
+        <rect x="34" y="22" width="320" height="92" rx="14" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+        <text x="54" y="48" font-size="11" font-weight="800" fill="#1D4ED8" letter-spacing="1">HOST ORCHESTRATOR · 进程内确定性图</text>
+        <text x="54" y="72" font-size="15.5" font-weight="800" fill="#18181B">宿主编排器（ADK 2.0 / LangGraph）</text>
+        <text x="54" y="95" font-size="12" fill="#3F3F46">StateGraph · Checkpoint · Fan-out/Fan-in · 域级 Broker</text>
+
+        <!-- Center Gateway & Registry -->
+        <rect x="418" y="22" width="340" height="92" rx="14" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+        <text x="438" y="48" font-size="11" font-weight="800" fill="#B45309" letter-spacing="1">ENTERPRISE CONTROL PLANE · 服务网格</text>
+        <text x="438" y="72" font-size="15.5" font-weight="800" fill="#18181B">Agent Registry + A2A Gateway / Bridge</text>
+        <text x="438" y="95" font-size="12" fill="#3F3F46">JWS 名片发现 · v0.3/v1.0 翻译 · OBO 鉴权 · max_hops 熔断</text>
+
+        <!-- Right Observability & Security -->
+        <rect x="818" y="22" width="268" height="92" rx="14" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.6"/>
+        <text x="838" y="48" font-size="11" font-weight="800" fill="#6D28D9" letter-spacing="1">TRUST &amp; TELEMETRY</text>
+        <text x="838" y="72" font-size="14.5" font-weight="800" fill="#18181B">RFC 8693 + OpenTelemetry</text>
+        <text x="838" y="95" font-size="12" fill="#3F3F46">sub/act/aud 最小权限 · traceparent 透传</text>
+
+        <!-- Top flow paths -->
+        <path id="top1" d="M354 68 L418 68" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="6 4" class="dash-flow" marker-end="url(#arrBlue)"/>
+        <path id="top2" d="M758 68 L818 68" stroke="#6D28D9" stroke-width="1.8" stroke-dasharray="5 4" class="dash-flow"/>
+        <circle r="4" fill="#1D4ED8"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#top1"/></animateMotion></circle>
+
+        <!-- Horizontal A2A Bus -->
+        <rect x="34" y="148" width="1052" height="32" rx="8" fill="#1D4ED8" fill-opacity="0.09" stroke="#93C5FD" stroke-width="1.2"/>
+        <text x="560" y="169" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1D4ED8">横向 A2A 协议总线（JSON-RPC 2.0 + SSE  ｜  gRPC  ｜  HTTP+JSON  ｜  Push Webhook）· 边界只交换 AgentCard / DataPart / Artifact</text>
+
+        <!-- Gateway to Bus -->
+        <path id="gwBus" d="M588 114 L588 148" stroke="#B45309" stroke-width="2" stroke-dasharray="4 4" class="dash-flow"/>
+        <circle r="3.5" fill="#B45309"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#gwBus"/></animateMotion></circle>
+
+        <!-- 3 Remote Opaque Agents -->
+        <!-- Agent 1 -->
+        <path id="a2a1" d="M194 180 L194 214" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5 4" class="dash-flow" marker-end="url(#arrBlue)"/>
+        <circle r="3.5" fill="#1D4ED8"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#a2a1"/></animateMotion></circle>
+        <rect x="44" y="216" width="300" height="72" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+        <text x="62" y="240" font-size="11" font-weight="700" fill="#1D4ED8">REMOTE OPAQUE AGENT A · Google ADK (Go)</text>
+        <text x="62" y="261" font-size="14.5" font-weight="800" fill="#18181B">风控合规专家 Agent</text>
+        <text x="62" y="279" font-size="11.5" fill="#71717A">黑盒隔离内部 Prompt / Memory · 输出结构化 Artifact</text>
+
+        <!-- Agent 2 -->
+        <path id="a2a2" d="M560 180 L560 214" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5 4" class="dash-flow" marker-end="url(#arrBlue)"/>
+        <circle r="3.5" fill="#1D4ED8"><animateMotion dur="1.8s" begin="-0.6s" repeatCount="indefinite"><mpath href="#a2a2"/></animateMotion></circle>
+        <rect x="410" y="216" width="300" height="72" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.6"/>
+        <text x="428" y="240" font-size="11" font-weight="700" fill="#1D4ED8">REMOTE OPAQUE AGENT B · AWS Strands</text>
+        <text x="428" y="261" font-size="14.5" font-weight="800" fill="#18181B">跨账号供应链询价 Agent</text>
+        <text x="428" y="279" font-size="11.5" fill="#71717A">双向 Cognito OAuth 零共享密钥 · 自主多步规划</text>
+
+        <!-- Agent 3 -->
+        <path id="a2a3" d="M926 180 L926 214" stroke="#1D4ED8" stroke-width="2" stroke-dasharray="5 4" class="dash-flow" marker-end="url(#arrBlue)"/>
+        <circle r="3.5" fill="#1D4ED8"><animateMotion dur="1.8s" begin="-1.2s" repeatCount="indefinite"><mpath href="#a2a3"/></animateMotion></circle>
+        <rect x="776" y="216" width="300" height="72" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="1.6"/>
+        <text x="794" y="240" font-size="11" font-weight="700" fill="#B45309">BRIDGED LEGACY AGENT C · A2A Bridge</text>
+        <text x="794" y="261" font-size="14.5" font-weight="800" fill="#18181B">存量 Agentforce / Copilot / SAP</text>
+        <text x="794" y="279" font-size="11.5" fill="#71717A">不改旧代码 · 经由网关 Bridge 桥接进统一编排网</text>
+
+        <!-- Vertical MCP calls -->
+        <path id="mcp1" d="M194 288 L194 318" stroke="#047857" stroke-width="2" marker-end="url(#arrGreen)"/>
+        <path id="mcp2" d="M560 288 L560 318" stroke="#047857" stroke-width="2" marker-end="url(#arrGreen)"/>
+        <path id="mcp3" d="M926 288 L926 318" stroke="#047857" stroke-width="2" marker-end="url(#arrGreen)"/>
+        <circle r="3" fill="#047857"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#mcp1"/></animateMotion></circle>
+        <circle r="3" fill="#047857"><animateMotion dur="1.5s" begin="-0.5s" repeatCount="indefinite"><mpath href="#mcp2"/></animateMotion></circle>
+        <circle r="3" fill="#047857"><animateMotion dur="1.5s" begin="-1.0s" repeatCount="indefinite"><mpath href="#mcp3"/></animateMotion></circle>
+
+        <rect x="64" y="320" width="260" height="40" rx="9" fill="#ECFDF5" stroke="#047857" stroke-width="1.3"/>
+        <text x="194" y="344" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">纵向 MCP → 制裁图谱 DB / 规则引擎</text>
+
+        <rect x="430" y="320" width="260" height="40" rx="9" fill="#ECFDF5" stroke="#047857" stroke-width="1.3"/>
+        <text x="560" y="344" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">纵向 MCP → 私有 ERP 库存 / 定价 API</text>
+
+        <rect x="796" y="320" width="260" height="40" rx="9" fill="#ECFDF5" stroke="#047857" stroke-width="1.3"/>
+        <text x="926" y="344" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">纵向 MCP → CRM 单据 / 内部工单库</text>
+      </svg>
+    </div>
+
+    <!-- Diagram 2: Interactive 8-State Task FSM -->
+    <div class="diag-card">
+      <div class="diag-top">
+        <div class="diag-title">图 2 · A2A v1.0 有状态任务 8 态有限状态机（Task FSM）</div>
+        <div class="diag-hint">点击任意状态节点，查看编排器处理动作与恢复协议</div>
+      </div>
+      <svg class="diag-svg" viewBox="0 0 1120 280" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A2A 8态任务状态机流转图">
+        <rect width="1120" height="280" rx="14" fill="#FCFBF8"/>
+        <!-- Paths -->
+        <path id="f1" d="M188 136 L278 136" stroke="#1D4ED8" stroke-width="2.2" stroke-dasharray="6 4" class="dash-flow" marker-end="url(#arrBlue)"/>
+        <circle r="4" fill="#1D4ED8"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#f1"/></animateMotion></circle>
+
+        <!-- Pause loops -->
+        <path id="fUp" d="M368 104 C395 48 470 42 522 54" stroke="#B45309" stroke-width="1.8" stroke-dasharray="5 4" class="dash-flow"/>
+        <path id="fUpBack" d="M522 72 C465 86 410 92 384 108" stroke="#B45309" stroke-width="1.6"/>
+        <circle r="3.5" fill="#B45309"><animateMotion dur="2.6s" repeatCount="indefinite"><mpath href="#fUp"/></animateMotion></circle>
+
+        <path id="fDn" d="M368 168 C395 224 470 232 522 220" stroke="#6D28D9" stroke-width="1.8" stroke-dasharray="5 4" class="dash-flow"/>
+        <path id="fDnBack" d="M522 202 C465 188 410 182 384 164" stroke="#6D28D9" stroke-width="1.6"/>
+        <circle r="3.5" fill="#6D28D9"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite"><mpath href="#fDn"/></animateMotion></circle>
+
+        <!-- Terminal branches -->
+        <path id="fT1" d="M446 124 C630 105 760 46 842 46" stroke="#047857" stroke-width="2.2" stroke-dasharray="6 4" class="dash-flow" marker-end="url(#arrGreen)"/>
+        <circle r="4" fill="#047857"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#fT1"/></animateMotion></circle>
+        <path d="M446 132 C650 124 760 112 842 112" stroke="#BE123C" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M446 142 C650 154 760 176 842 176" stroke="#71717A" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <path d="M446 150 C650 184 760 238 842 238" stroke="#71717A" stroke-width="1.6" stroke-dasharray="4 4"/>
+
+        <!-- Nodes -->
+        <g class="fsm-node" onclick="setFsm('submitted')">
+          <rect x="34" y="106" width="154" height="60" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.8"/>
+          <text x="111" y="131" text-anchor="middle" font-size="11" font-weight="800" fill="#1D4ED8">1. SUBMITTED</text>
+          <text x="111" y="151" text-anchor="middle" font-size="13" font-weight="700" fill="#18181B">任务受理入队</text>
+        </g>
+
+        <g class="fsm-node" onclick="setFsm('working')">
+          <rect x="280" y="104" width="166" height="64" rx="14" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="2"/>
+          <text x="363" y="130" text-anchor="middle" font-size="11" font-weight="800" fill="#BFDBFE">2. WORKING</text>
+          <text x="363" y="151" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">远端自主执行中</text>
+        </g>
+
+        <g class="fsm-node" onclick="setFsm('input')">
+          <rect x="524" y="28" width="218" height="58" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+          <text x="633" y="51" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">3. INPUT_REQUIRED（可恢复挂起）</text>
+          <text x="633" y="71" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">缺参反问 · 携原 taskId 补发</text>
+        </g>
+
+        <g class="fsm-node" onclick="setFsm('auth')">
+          <rect x="524" y="190" width="218" height="58" rx="12" fill="#F5F3FF" stroke="#6D28D9" stroke-width="1.8"/>
+          <text x="633" y="213" text-anchor="middle" font-size="11" font-weight="800" fill="#6D28D9">4. AUTH_REQUIRED（可恢复挂起）</text>
+          <text x="633" y="233" text-anchor="middle" font-size="12.5" font-weight="700" fill="#18181B">高危/缺权 · 拉起人审或 OAuth</text>
+        </g>
+
+        <g class="fsm-node" onclick="setFsm('completed')">
+          <rect x="846" y="20" width="236" height="50" rx="11" fill="#ECFDF5" stroke="#047857" stroke-width="1.8"/>
+          <text x="964" y="42" text-anchor="middle" font-size="11.5" font-weight="800" fill="#047857">5. COMPLETED（终态）</text>
+          <text x="964" y="59" text-anchor="middle" font-size="12" fill="#18181B">提取结构化 Artifact · 关闭 SSE</text>
+        </g>
+
+        <g class="fsm-node" onclick="setFsm('failed')">
+          <rect x="846" y="86" width="236" height="48" rx="11" fill="#FFF1F2" stroke="#BE123C" stroke-width="1.6"/>
+          <text x="964" y="107" text-anchor="middle" font-size="11.5" font-weight="800" fill="#BE123C">6. FAILED（终态）</text>
+          <text x="964" y="124" text-anchor="middle" font-size="12" fill="#18181B">触发编排器补偿或降级分支</text>
+        </g>
+
+        <g class="fsm-node" onclick="setFsm('canceled')">
+          <rect x="846" y="150" width="236" height="48" rx="11" fill="#F4F4F5" stroke="#A1A1AA" stroke-width="1.5"/>
+          <text x="964" y="171" text-anchor="middle" font-size="11.5" font-weight="800" fill="#52525B">7. CANCELED（终态）</text>
+          <text x="964" y="188" text-anchor="middle" font-size="12" fill="#18181B">上游主动调用 CancelTask 终止</text>
+        </g>
+
+        <g class="fsm-node" onclick="setFsm('rejected')">
+          <rect x="846" y="214" width="236" height="48" rx="11" fill="#F4F4F5" stroke="#A1A1AA" stroke-width="1.5"/>
+          <text x="964" y="235" text-anchor="middle" font-size="11.5" font-weight="800" fill="#52525B">8. REJECTED（终态）</text>
+          <text x="964" y="252" text-anchor="middle" font-size="12" fill="#18181B">超出能力/策略直接拒单</text>
+        </g>
+      </svg>
+      <div class="fsm-detail" id="fsmBox">
+        <div><strong>当前选中：WORKING（远端自主执行中）</strong> — 短任务走 <code>SendStreamingMessage</code>（SSE 实时推 <code>TaskStatusUpdateEvent</code> / <code>TaskArtifactUpdateEvent</code>）；跨小时/跨天长任务由调用方注册 Push Notification Webhook 回调，彻底摆脱长连接超时。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Frameworks & Big Tech Implementations (Interactive Tabs) -->
+  <section class="blk" id="s3">
+    <div class="sec-head">
+      <h2><span class="sec-num">3</span> 主流框架与全球 / 国内大厂的 A2A 编排实现全景</h2>
+      <span class="sec-sub">点击下方标签切换视角 · 截至 2026 年 12 月生产状态</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('t-global', this)">海外六大厂商生产实现（含版本断层）</button>
+      <button class="tab-btn" onclick="openTab('t-cn', this)">国内云厂与大厂落地</button>
+      <button class="tab-btn" onclick="openTab('t-fw', this)">五大开发框架与运行时对比</button>
+    </div>
+
+    <div class="tab-panel active" id="t-global">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>厂商 / 平台</th>
+              <th>产品形态与核心载体</th>
+              <th>A2A 编排实现机制</th>
+              <th>生产协议版本 &amp; 关键限制</th>
+              <th>鉴权与治理</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Google Cloud</strong><br><span class="badge b-off">官方一手</span></td>
+              <td><strong>形态 A · 托管代理</strong><br>Gemini Enterprise + ADK</td>
+              <td>所有注册自定义 Agent（ADK / Dialogflow / 远程 A2A）自动前置<strong>托管 A2A Proxy</strong>（<code>/v1/message:send</code>、<code>stream</code>、<code>card</code>），免搭独立 Server 直接跨应用调用</td>
+              <td><strong>v0.3.0（HTTP+JSON）</strong>；官方提示直接用 v1.0 SDK 或 JSON-RPC 会报 <strong>HTTP 400</strong>（2026-12-17）</td>
+              <td>沿用最小权限 IAM（<code>discoveryengine.user</code>）与白名单；禁止给运行时调用方 editor/admin 角色</td>
+            </tr>
+            <tr>
+              <td><strong>Salesforce / MuleSoft</strong><br><span class="badge b-off">官方一手</span></td>
+              <td><strong>形态 B · 控制面 + Bridge</strong><br>MuleSoft Agent Fabric</td>
+              <td>声明式 <code>agent-network.yaml</code> + <code>Agent Script</code> 编排；按业务域建<strong>分层 Broker（≤20–25 工具/个）</strong>；<strong>A2A Bridge</strong> 零代码包装 Agentforce 与 Copilot Studio</td>
+              <td>Broker 只编排合规 A2A 节点，存量非 A2A 资产统一在 Omni Gateway 上由 A2A Bridge 协议翻译</td>
+              <td>JWT 入站鉴权 + 上游 <strong>OAuth 2.0 OBO</strong> 身份透传 + Agent Visualizer 失控熔断；$2,000/月起</td>
+            </tr>
+            <tr>
+              <td><strong>Microsoft</strong><br><span class="badge b-off">官方一手</span></td>
+              <td><strong>形态 C · SaaS 内嵌编排</strong><br>Copilot Studio + AI Foundry</td>
+              <td>2026-04 GA 作为 <strong>A2A Client</strong> 委派外部 A2A Agent；2026-10 Preview 开放入站 A2A Channel 将自身暴露给外部调用</td>
+              <td>原生入站 A2A 尚处 Preview 且强绑定登录用户认证（MuleSoft 为此推出 Copilot Studio Bridge 过渡）</td>
+              <td>Microsoft Entra ID 认证 + Purview 敏感度标签 + 审批边界</td>
+            </tr>
+            <tr>
+              <td><strong>AWS</strong><br><span class="badge b-off">官方一手</span></td>
+              <td><strong>形态 A · 托管运行时</strong><br>Bedrock AgentCore + Strands</td>
+              <td>容器化运行时原生支持 A2A；2026-11 发布跨账号生产参考架构：<strong>企业 ECS LangChain ↔ ISV 独立账号 Strands Agent</strong> 双向 A2A 协作</td>
+              <td><code>bedrock-agentcore[a2a]</code>（v0.3）与 <code>[a2a-v1]</code>（v1.0）互斥安装；多 ISV 需拆分独立 OAuth Client</td>
+              <td>双边独立 Amazon Cognito 双向 OAuth 2.0，<strong>零共享密钥（Zero Shared Secrets）</strong></td>
+            </tr>
+            <tr>
+              <td><strong>ServiceNow</strong><br><span class="badge b-off">官方一手</span></td>
+              <td><strong>形态 C · 流程主控编排</strong><br>AI Agent Fabric (Zurich P4+)</td>
+              <td>两阶段主控：① Flow 自动拉取外部 Agent Card 注册技能；② Orchestrator 像调本地工具一样发送 <code>message/send</code></td>
+              <td><strong>v0.3（仅 JSON-RPC）</strong>；支持同步与 Webhook 回调，<strong>暂不支持 HTTP Streaming</strong></td>
+              <td>Connection &amp; Credential Alias 托管凭证；2026-12 推出开源 <strong>CSP 经验共享协议</strong></td>
+            </tr>
+            <tr>
+              <td><strong>SAP</strong><br><span class="badge b-off">官方一手</span></td>
+              <td><strong>形态 C · ERP 平台编排</strong><br>SAP Joule + Signavio + LeanIX</td>
+              <td>明确 A2A 为跨厂商互操作首选标准；出站 BYOA 模式中 Joule 作为 Client 调用 Vertex AI / Copilot / Bedrock 专家 Agent</td>
+              <td><strong>v0.3.0</strong>，目前仅支持 <code>text</code> 消息且为<strong>同步 60 秒超时</strong>；Signavio Agent Mining 规划 2027 Q1</td>
+              <td>SAP BTP / Business AI 平台受控访问与治理</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="t-cn">
+      <div class="grid-3">
+        <div class="card">
+          <h3>阿里云 · 云原生微服务底座派 <span class="badge b-off">官方一手</span></h3>
+          <p><strong>Nacos 3.1.0 + Spring AI Alibaba 1.0.0.4</strong> 原生内置 <strong>A2A 注册中心（A2A Registry）</strong>，把 Agent Card 服务注册、动态发现与负载均衡直接融入 Java 微服务治理体系。</p>
+          <p>配套 <strong>Higress AI 网关</strong>（REST 转 MCP + 角色权限）与 <strong>Apache RocketMQ</strong>（多 Agent 可靠协作与有状态故障恢复，两项成果入选 <strong>ACM FSE 2026</strong>）。</p>
+        </div>
+        <div class="card">
+          <h3>腾讯云 · 三合一总闸 + MQTT 长任务 <span class="badge b-self">企业自报</span></h3>
+          <p>2026-12-23 发布<strong>统一 AI Gateway（模型 + MCP + Agent 三合一）</strong>与 <strong>AI Registry</strong>，提供跨平台 Agent 检索、密钥集中托管、操作级限流熔断；官方自报结合精确与语义缓存可降 <strong>30%–60% Token 成本</strong>。</p>
+          <p>消息队列 <strong>TDMQ</strong> 推出 <strong>A2A over MQTT</strong>，专攻长耗时、弱网与跨网络异步编排。</p>
+        </div>
+        <div class="card">
+          <h3>字节 TikTok · AGENTBOX 生产平台 <span class="badge b-paper">工程论文</span></h3>
+          <p>2026-12 论文披露内部已上线的异构多 Agent 平台 <strong>AGENTBOX</strong>，通过 <strong>Agent Hub + A2A 通信</strong> 标准化跨团队异构 Agent 接口，支撑跨阶段有状态任务委派，同时严守上下文边界、权限隔离与 Human-in-the-Loop 审批。</p>
+          <p style="font-size:12.5px;color:var(--muted);">此外 Dify、Coze 等低代码平台也在 2026 年通过插件陆续支持外部 A2A 互通 <span class="badge b-sec">二手参考</span>。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="t-fw">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>框架 / 运行时</th>
+              <th>语言栈与最新状态</th>
+              <th>A2A 支持度</th>
+              <th>典型编排实现方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Google ADK 2.0</strong></td>
+              <td>Python 2.17 / Java 2.0 / Kotlin 2.0 / Go / TS</td>
+              <td><span class="badge b-off">五语种原生 v1.0</span></td>
+              <td>以 <strong>Graph Workflows</strong> 统一抽象（<code>BaseAgent extends BaseNode</code>）；直接用 <code>RemoteA2aAgent</code> 包装远端异构 Agent，自动握手与跨轮恢复 Task</td>
+            </tr>
+            <tr>
+              <td><strong>LangGraph</strong></td>
+              <td>Python (Agent Server)</td>
+              <td><span class="badge b-off">原生 v1.0 JSON-RPC</span></td>
+              <td>内部显式状态图 + <code>Command</code> Handoffs；对外用约 15 行薄层 <code>AgentExecutor</code> + <code>AgentCard</code> 即可暴露为标准 A2A Server</td>
+            </tr>
+            <tr>
+              <td><strong>Microsoft Agent Framework</strong></td>
+              <td>Python 1.29 / .NET 1.29 / Go (preview)</td>
+              <td><span class="badge b-off">原生 + .NET RC</span></td>
+              <td>AutoGen 与 Semantic Kernel 继任者；内置 Sequential / Concurrent / Handoff / Group Chat / Magentic 五大模式与每步持久化 Checkpoint</td>
+            </tr>
+            <tr>
+              <td><strong>CrewAI</strong></td>
+              <td>Python</td>
+              <td><span class="badge b-self">默认 v0.3 → v1.0</span></td>
+              <td>角色化 Crew 与事件驱动 Flow 结合，适合中小团队快速把角色小组暴露为 A2A 节点</td>
+            </tr>
+            <tr>
+              <td><strong>AWS Bedrock AgentCore + Strands</strong></td>
+              <td>Python / 容器化任意框架</td>
+              <td><span class="badge b-off">原生 v0.3 / v1.0</span></td>
+              <td><code>StrandsA2AExecutor</code> 自动生成 Agent Card；平台自动注入 <code>Runtime-Session-Id</code> 实现跨组织会话隔离</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Enterprise Cases & Protocol Extensions -->
+  <section class="blk" id="s4">
+    <div class="sec-head">
+      <h2><span class="sec-num">4</span> 真实商业案例与协议外延（AP2 商业交易 × CSP 经验共享）</h2>
+      <span class="sec-sub">严格标注信源等级，区分官方一手、企业自报与二手引用</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="case-card">
+        <div class="case-top">
+          <h3 class="case-title">1. Salesforce 内部运维：MuleOps Intelligence Broker</h3>
+          <span class="badge b-self">企业自报</span>
+        </div>
+        <div class="case-meta">场景：内部 IT 运营 2,000+ API 与集成应用，传统跨系统故障定位耗时冗长</div>
+        <ul>
+          <li>基于 MuleSoft Agent Fabric 构建单一 Slack 对话入口的 <strong>MuleOps Intelligence Broker</strong>。</li>
+          <li>通过声明式 YAML + Agent Script 编排 <strong>Agentforce（经 A2A Bridge 零改造接入）+ PagerDuty 专家 Agent + Splunk 日志 Agent</strong>，沉淀全链路可审计追踪。</li>
+        </ul>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top">
+          <h3 class="case-title">2. PayPal × Google Cloud：Agentic Commerce（A2A + AP2）</h3>
+          <span class="badge b-off">官方一手</span>
+        </div>
+        <div class="case-meta">场景：买方 Agent 与商户 Agent 跨组织自主完成询价、下单与支付风控</div>
+        <ul>
+          <li>在 <strong>A2A 通信协议</strong>之上叠加 <strong>AP2（Agent Payments Protocol）</strong> 支付与加密授权层（Mandates 扩展记录用户购买同意强加密凭证）。</li>
+          <li>已获 <strong>60+ 家支付与金融机构</strong>支持，标志着 A2A 正从“任务协作”迈向“可信商业交易”。</li>
+        </ul>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top">
+          <h3 class="case-title">3. TikTok AGENTBOX：超大规模异构多 Agent 生产编排</h3>
+          <span class="badge b-paper">学术/工程论文</span>
+        </div>
+        <div class="case-meta">场景：互联网大厂内部多团队自研框架林立，异构 Agent 无法接力交付</div>
+        <ul>
+          <li>以 <strong>Agent Hub</strong> 作为注册治理中枢、<strong>A2A</strong> 作为跨阶段有状态委派总线，保留完整上下文隔离与人工审批门控。</li>
+        </ul>
+      </div>
+
+      <div class="case-card">
+        <div class="case-top">
+          <h3 class="case-title">4. Workday 财务关账集群 &amp; ServiceNow CSP 外延</h3>
+          <span class="badge b-sec">二手参考 / 官方一手</span>
+        </div>
+        <div class="case-meta">场景：跨组织财务对账 + 跨 Agent 技能经验复用</div>
+        <ul>
+          <li><strong>Workday Finance Close Fleet</strong>：将对账与差异解释以 A2A 暴露，协同外部税务与银行 Agent（行业报道称承担约 40% 对账量，属二手参考案例）。</li>
+          <li><strong>ServiceNow CSP（2026-12）</strong>：在 MCP + A2A 之外开源 Craft Sharing Protocol，探索多 Agent 间的经验共享层。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: 5 Production Guardrails -->
+  <section class="blk" id="s5">
+    <div class="sec-head">
+      <h2><span class="sec-num">5</span> 生产级多 Agent 编排的 5 大工程硬骨头与避坑护栏</h2>
+      <span class="sec-sub">规模超过 10 个 Agent 后的生死线：Demo 踩坑 vs 生产正解</span>
+    </div>
+
+    <div class="guard-row">
+      <div><strong>① 版本断层与服务发现规模化</strong><br><span style="font-size:12.5px;color:var(--muted);">N 个 Agent 两两直连导致 O(N²) 依赖，且大厂生产端 v0.3/v1.0 绑定混杂</span></div>
+      <div class="g-bad"><b>✗ Demo 踩坑做法</b>业务 Agent 硬编码远端 URL 与单一 SDK 版本，对接 Gemini/SAP 直接 400 报错</div>
+      <div class="g-good"><b>✓ 生产护栏方案</b>前置 <strong>Agent Registry + A2A Gateway/Bridge</strong> 统一做语义路由（AXN 实测千级 Agent 寻址 183 ms）与 v0.3/v1.0、JSON-RPC/gRPC/REST 协议翻译</div>
+    </div>
+
+    <div class="guard-row">
+      <div><strong>② 单 Broker 路由精度上限</strong><br><span style="font-size:12.5px;color:var(--muted);">把全公司 Agent 全塞给一个“万能总控”导致路由准确率塌方</span></div>
+      <div class="g-bad"><b>✗ Demo 踩坑做法</b>扁平单层总控接入 40+ 子 Agent/工具，LLM 误路由与幻觉暴增</div>
+      <div class="g-good"><b>✓ 生产护栏方案</b>遵循 Salesforce 一线经验：<strong>按业务域建层级 Broker（Hierarchical Domain Brokers）</strong>，单个 Broker 严格控制在 <strong>≤ 20–25 个</strong>节点</div>
+    </div>
+
+    <div class="guard-row">
+      <div><strong>③ 上下文膨胀与委派乒乓死循环</strong><br><span style="font-size:12.5px;color:var(--muted);">裸传聊天记录打爆 Token；A→B→C→A 循环委派几秒烧干预算</span></div>
+      <div class="g-bad"><b>✗ Demo 踩坑做法</b>直接把完整上游对话历史塞进 A2A，无跳数上限且并行写共享 State</div>
+      <div class="g-good"><b>✓ 生产护栏方案</b>实行 <strong>Artifact 蒸馏契约 + 强类型 DataPart</strong>（大载荷传 URI/Hash）；网关强制透传 <code>max_hops</code> 与预算熔断；并行子任务写隔离 Key + Durable Checkpoint</div>
+    </div>
+
+    <div class="guard-row">
+      <div><strong>④ 多跳 P99 延迟雪崩与同步超时</strong><br><span style="font-size:12.5px;color:var(--muted);">3 跳串行 A2A 端到端 P99 轻松破 25–30 秒；SAP 等存在 60s 同步超时</span></div>
+      <div class="g-bad"><b>✗ Demo 踩坑做法</b>所有确定性步骤都包成 Agent 串行 A2A 调用，把长审批塞进同步 HTTP</div>
+      <div class="g-good"><b>✓ 生产护栏方案</b>专家评估改 <strong>Fan-out/Fan-in 并行 A2A</strong>；确定性子步骤果断<strong>降级为 MCP 工具</strong>；长任务走异步 Task 状态机 + Webhook / RocketMQ / MQTT</div>
+    </div>
+
+    <div class="guard-row">
+      <div><strong>⑤ 跨边界越权与分布式追踪黑盒</strong><br><span style="font-size:12.5px;color:var(--muted);">Service Account 代调击穿单据权限；跨框架故障无法定位耗时瓶颈</span></div>
+      <div class="g-bad"><b>✗ Demo 踩坑做法</b>使用静态高权限密钥或 editor/admin 角色代调下游，日志彼此割裂</div>
+      <div class="g-good"><b>✓ 生产护栏方案</b>强制 <strong>OAuth 2.0 Token Exchange（RFC 8693 / OBO）</strong> 声明 <code>sub/act/aud</code>，高危动作挂起 <code>AUTH_REQUIRED</code>；全链路注入 OTel GenAI <code>traceparent</code> 串联 LLM 与 MCP Span</div>
+    </div>
+  </section>
+
+  <!-- Section 6: Sources -->
+  <section class="blk" id="s6">
+    <div class="sec-head">
+      <h2><span class="sec-num">6</span> 主要一手与工程参考来源</h2>
+      <span class="sec-sub">共收录 18 条可核验原始信源</span>
+    </div>
+    <div class="src-list">
+      <ol>
+        <li><a href="https://a2a-protocol.org/latest/specification/" target="_blank" rel="noopener">A2A Protocol Specification v1.0 / v1.0.1</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year" target="_blank" rel="noopener">Linux Foundation — A2A Protocol Surpasses 150 Organizations (2026-04)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://developers.googleblog.com/beyond-the-chat-window-calling-gemini-enterprise-agents-with-a2a/" target="_blank" rel="noopener">Google Developers Blog — Calling Gemini Enterprise Agents with A2A (2026-12-17)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://developers.googleblog.com/announcing-adk-for-java-20-graph-based-workflows-for-production-jvm-agents/" target="_blank" rel="noopener">Google Developers Blog — ADK 2.0 Graph-Based Workflows (2026-12-16)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://blogs.mulesoft.com/dev-guides/how-salesforce-tames-agent-sprawl-with-agent-fabric/" target="_blank" rel="noopener">MuleSoft — How Salesforce Tames Agent Sprawl with Agent Fabric (2026-10)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://blogs.mulesoft.com/news/orchestrate-copilot-studio-agents-with-the-a2a-bridge/" target="_blank" rel="noopener">MuleSoft — Orchestrate Copilot Studio Agents With the A2A Bridge (2026-10)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/add-agent-agent-to-agent" target="_blank" rel="noopener">Microsoft Learn — Connect an A2A Agent in Copilot Studio (2026-11)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://aws.amazon.com/blogs/machine-learning/build-composable-interoperable-multi-agent-systems-with-a2a-on-aws/" target="_blank" rel="noopener">AWS ML Blog — Composable Interoperable Multi-Agent Systems with A2A (2026-11)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-a2a-protocol-contract.html" target="_blank" rel="noopener">AWS Docs — A2A Protocol Contract on Bedrock AgentCore (2026-12)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://architecture.learning.sap.com/docs/ref-arch/76ec36" target="_blank" rel="noopener">SAP Architecture Center — A2A and MCP for AI Agent Interoperability (2026-10)</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://www.servicenow.com/community/ceg-ai-coe-articles/servicenow-as-a-primary-a2a-agent-discovering-and-invoking/ta-p/3528579" target="_blank" rel="noopener">ServiceNow AI CoE — ServiceNow as a Primary A2A Agent</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://cloud.google.com/blog/topics/financial-services/introducing-an-agentic-commerce-solution-for-merchants-from-paypal-and-google-cloud" target="_blank" rel="noopener">Google Cloud × PayPal — Agentic Commerce with A2A + AP2</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://www.cnblogs.com/alisystemsoftware/p/19161255" target="_blank" rel="noopener">阿里云云原生 — Spring AI Alibaba + Nacos 3.1.0 分布式 Multi-Agent</a> <span class="badge b-off">官方一手</span></li>
+        <li><a href="https://www.gate.com/zh/news/detail/TENCENT/tencent-cloud-ai-gateway-integrates-model-mcp-agent-gateways-26520115" target="_blank" rel="noopener">腾讯云统一 AI Gateway（模型+MCP+Agent 三合一与 AI Registry, 2026-12-23）</a> <span class="badge b-self">企业自报</span></li>
+        <li><a href="https://www.alphaxiv.org/abs/2612.27705" target="_blank" rel="noopener">TikTok — Designing and Deploying AGENTBOX (2026-12-16)</a> <span class="badge b-paper">工程论文</span></li>
+        <li><a href="https://arxiv.org/abs/2612.28070" target="_blank" rel="noopener">arXiv:2612.28070 — AXN: Agent Interconnection and Exchange Network (2026-12)</a> <span class="badge b-paper">工程论文</span></li>
+        <li><a href="https://www.dash0.com/guides/tracing-a2a-agents-with-opentelemetry" target="_blank" rel="noopener">Dash0 — Tracing A2A Agents with OpenTelemetry GenAI Conventions (2026-12)</a> <span class="badge b-eng">工程实践</span></li>
+        <li><a href="https://ssojet.com/blog/agent-to-agent-authentication-use-cases" target="_blank" rel="noopener">SSOJet — 6 Agent-to-Agent Auth Use Cases (RFC 8693 / A2A 1.0)</a> <span class="badge b-eng">工程实践</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <span>译霖科技 · 霖间密报 NO.02 · 架构洞察：凌霜 ｜ 商业生态：姜妩 ｜ 交互可视化：墨晨 ｜ 审校：知夏</span>
+    <a href="../index.html">返回霖间密报专题首页 →</a>
+  </footer>
+</main>
+
+<script>
+function openTab(id, btn){
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+}
+var FSM_TEXT = {
+  submitted: '<strong>当前选中：SUBMITTED（任务受理入队）</strong> — 远端 A2A Server 接收请求并返回唯一 <code>taskId</code> 与 <code>contextId</code>，宿主编排器立刻落盘 Durable Checkpoint，避免崩溃重跑产生重复副作用。',
+  working: '<strong>当前选中：WORKING（远端自主执行中）</strong> — 短任务走 <code>SendStreamingMessage</code>（SSE 实时推 <code>TaskStatusUpdateEvent</code> / <code>TaskArtifactUpdateEvent</code>）；跨小时/跨天长任务由调用方注册 Push Notification Webhook 回调，彻底摆脱长连接超时。',
+  input: '<strong>当前选中：INPUT_REQUIRED（缺参反问 · 可恢复挂起）</strong> — 远端 Agent 判定缺少必要业务参数或澄清条件，暂停当前任务；宿主编排器补齐信息后携带同一个 <code>taskId</code> 发送新 <code>Message</code> 即可无缝续跑。',
+  auth: '<strong>当前选中：AUTH_REQUIRED（高危/缺权 · 可恢复挂起）</strong> — 命中敏感写入或缺少下游 OAuth 授权时，远端主动挂起任务；宿主编排器向终端用户拉起人工审批或 RFC 8693 授权后再恢复执行。',
+  completed: '<strong>当前选中：COMPLETED（终态）</strong> — 任务正常完结，SSE 流必须关闭；编排器直接读取结构化 <code>Artifact</code>（强 Schema <code>DataPart</code> 或引用 URI），无需从大段自然语言里正则抠字段。',
+  failed: '<strong>当前选中：FAILED（终态）</strong> — 远端执行异常，编排器依据错误码进入幂等重试、备选 Agent 降级或人工工单补偿分支。',
+  canceled: '<strong>当前选中：CANCELED（终态）</strong> — 宿主编排器或网关在超时、预算熔断或用户取消时主动调用 <code>CancelTask</code>，释放远端算力与下游锁。',
+  rejected: '<strong>当前选中：REJECTED（终态）</strong> — 远端 Agent 依据自身策略或权限边界直接拒绝接单，编排器记录审计日志并切回上游重新路由。'
+};
+function setFsm(k){
+  document.getElementById('fsmBox').innerHTML = '<div>' + (FSM_TEXT[k] || FSM_TEXT.working) + '</div>';
+}
+</script>
+</body>
+</html>

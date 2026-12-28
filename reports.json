@@ -1,5 +1,34 @@
 [
   {
+    "file": "2026-12-28-a2a-multi-agent-orchestration.html",
+    "issue": "NO.02",
+    "date": "2026-12-28",
+    "title": "业界基于 A2A 协议支撑的多 Agent 编排：技术架构、大厂实现与生产护栏",
+    "subtitle": "系统拆解 A2A v1.0 协议内核、8 态异步 Task 状态机与 A2A × MCP 纵横分层边界，全景对比海内外大厂商业实现与五大生产级工程护栏。",
+    "topics": [
+      "A2A 协议",
+      "多 Agent 编排",
+      "企业架构"
+    ],
+    "vendors": [
+      "Google",
+      "Salesforce",
+      "Microsoft",
+      "AWS",
+      "ServiceNow",
+      "SAP",
+      "阿里云",
+      "腾讯云",
+      "TikTok"
+    ],
+    "highlights": [
+      "A2A 不是编排器，而是「跨边界通信总线」：进程内靠确定性图工作流，跨框架/跨团队才走 A2A（横向意图委派）× MCP（纵向工具调用）。",
+      "标准战已归口 Linux 基金会 AAIF（150+ 机构），但生产端卡在 v0.3/v1.0 断层，头部大厂普遍采用「控制面 + 托管 Proxy / A2A Bridge」零改造桥接存量 Agent。",
+      "生产级必守五大护栏：网关版本适配、按业务域分层 Broker（单节点 ≤20–25 子 Agent）、Artifact 蒸馏契约、max_hops 熔断 + 并行降级，以及 RFC 8693 OBO + OTel 全链路追踪。"
+    ],
+    "diagram_type": "a2a-orchestration"
+  },
+  {
     "file": "2026-12-26-ontology-sales-risk.html",
     "issue": "NO.01",
     "date": "2026-12-26",
