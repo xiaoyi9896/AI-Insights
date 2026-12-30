@@ -439,6 +439,18 @@ footer a { color: var(--ac); }
   .tl-tags, .tl-go { display: none; }
   .search-box input { width: 160px; }
 }
+.brand-title, .brand-pill { white-space: nowrap; }
+@media (max-width: 760px) {
+  .topbar-in { flex-wrap: wrap; padding: 10px 16px; gap: 10px 12px; }
+  .brand { flex: 1 1 0; min-width: 0; }
+  .brand > div { min-width: 0; }
+  .brand-mark { flex: none; }
+  .brand-pill { display: none; }
+  .brand-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-r { display: contents; }
+  .search-box { order: 3; flex: 1 0 100%; }
+  .search-box input, .search-box input:focus { width: 100%; }
+}
 @media (prefers-reduced-motion: reduce) {
   .oc-beam, .oc-caustics, .oc-mote, .oc-dash { animation: none !important; }
   .oc-beam-stage { transform: none !important; }
