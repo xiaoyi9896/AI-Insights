@@ -1,5 +1,27 @@
 [
   {
+    "file": "2026-12-30-durable-execution-always-on-agents.html",
+    "issue": "NO.03",
+    "date": "2026-12-30",
+    "title": "常驻 Agent 背后的持久执行",
+    "subtitle": "解读 Temporal 2026-12-11 的文章：用户离开之后，Agent 的调度、资源、重试、记忆和审批该由谁来保管。",
+    "topics": [
+      "持久执行",
+      "常驻 Agent",
+      "文章解读"
+    ],
+    "vendors": [
+      "Temporal",
+      "Anthropic"
+    ],
+    "highlights": [
+      "Agent 要在用户离开后继续工作，等待、重试、审批和清理就要交给一个会记录进度的执行层，不能只存在进程内存里。",
+      "重试边界决定重做多少：每次调用单独记录，写入失败时只重试写入，已完成的取数和模型调用直接复用。",
+      "思路值得学，产品不必急着上：原文是厂商博客，没有给出恢复率、延迟或总成本的实测数据。"
+    ],
+    "diagram_type": "durable-execution"
+  },
+  {
     "file": "2026-12-28-a2a-multi-agent-orchestration.html",
     "issue": "NO.02",
     "date": "2026-12-28",

@@ -1,0 +1,169 @@
+<!DOCTYPE html><html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><title>常驻 Agent 背后的持久执行 · 霖间密报</title><style>
+  :root {
+    color-scheme: light only;
+    --paper: #FAF9F5;
+    --paper-2: #F7F6F1;
+    --card: #FFFFFF;
+    --line: #E2E8F0;
+    --ink: #0F172A;
+    --body: #334155;
+    --muted: #64748B;
+    --blue: #1D4ED8;
+    --blue-soft: #EFF6FF;
+    --teal: #0F766E;
+    --teal-soft: #F0FDFA;
+    --amber: #B45309;
+    --amber-soft: #FFFBEB;
+    --red: #B91C1C;
+    --red-soft: #FEF2F2;
+  }
+  html, body { background: #FAF9F5 !important; color: #334155; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; background: var(--paper-2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--ink); }
+  .masthead { background: #FFFFFF; border-bottom: 1px solid var(--line); }
+  .masthead-inner { max-width: 1240px; margin: 0 auto; padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .back { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .meta { font-size: 13px; color: var(--muted); }
+  main { max-width: 1240px; margin: 0 auto; padding: 36px 28px 56px; }
+  .hero { padding-bottom: 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+  .kicker { display: inline-block; font-size: 12.5px; font-weight: 600; letter-spacing: 0.06em; color: var(--blue); background: var(--blue-soft); border: 1px solid #DBEAFE; border-radius: 999px; padding: 3px 12px; margin-bottom: 14px; }
+  h1 { margin: 0 0 12px; font-size: 34px; line-height: 1.3; color: var(--ink); letter-spacing: -0.01em; font-weight: 700; }
+  .deck { margin: 0; max-width: 980px; font-size: 17px; color: var(--body); }
+  section { margin-bottom: 34px; }
+  h2 { margin: 0 0 14px; font-size: 21px; line-height: 1.4; color: var(--ink); font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  h2::before { content: ""; width: 4px; height: 20px; border-radius: 2px; background: var(--teal); flex: none; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px; }
+  .caption { margin-top: 12px; font-size: 14px; line-height: 1.75; color: var(--body); padding-top: 12px; border-top: 1px dashed var(--line); }
+  .caption p { margin: 0 0 8px; }
+  .caption p:last-child { margin: 0; }
+  .caption strong, .prose strong, li strong { color: var(--ink); }
+  svg.fig { display: block; width: 100%; height: auto; }
+  svg text { stroke: none !important; stroke-width: 0 !important; paint-order: fill; font-family: inherit; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .split > * { min-width: 0; }
+  @media (min-width: 920px) { .split { grid-template-columns: 1.15fr 0.85fr; } }
+  .prose { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; color: var(--body); }
+  .prose p { margin: 0 0 10px; }
+  .prose p:last-child { margin: 0; }
+  pre { margin: 0; background: #0F172A; color: #E2E8F0; border-radius: 12px; padding: 14px 16px; overflow: auto; font-size: 12.5px; line-height: 1.55; }
+  pre code { background: transparent; border: 0; color: inherit; padding: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #fff; }
+  .env-table { position: relative; overflow-x: auto; container-type: inline-size; }
+  .env-table td code { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
+  @container (max-width: 480px) {
+    .env-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
+    .env-table table, .env-table tbody { display: block; width: 100%; }
+    .env-table tbody tr { display: block; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .env-table tbody tr:last-child { border-bottom: 0; }
+    .env-table td { display: block; border: 0; padding: 1px 0; line-height: 1.6; }
+    .env-table td:first-child { margin-bottom: 3px; }
+    .env-table td:not(:first-child)::before { content: attr(data-label) "："; color: var(--muted); }
+  }
+  footer { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+  footer a { color: var(--muted); }
+  th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 8px 10px; vertical-align: top; }
+  th { color: var(--ink); background: var(--paper-2); font-weight: 650; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 650; border-radius: 999px; padding: 1px 8px; margin-right: 4px; }
+  .tag-aws { color: #1D4ED8; background: #EFF6FF; }
+  .tag-ex { color: #B45309; background: #FFFBEB; }
+  ul.clean { margin: 0; padding-left: 18px; }
+  ul.clean li { margin: 0 0 8px; }
+  .src { font-size: 14px; }
+  .foot { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; }
+  @media (prefers-color-scheme: dark) {
+    html, body { background: #FAF9F5 !important; color: #334155 !important; }
+  }
+
+
+  main,.masthead-inner{max-width:1040px}
+  .kp{background:var(--blue-soft);border-left:4px solid var(--blue);border-radius:0 12px 12px 0;padding:16px 20px;margin-bottom:34px}
+  .kp p{margin:0 0 8px;color:var(--ink)} .kp p:last-child{margin:0}
+  .flow{display:grid;gap:26px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .n{position:relative;border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;font-size:13.5px;line-height:1.6;animation:lit var(--t,10s) linear infinite;animation-delay:calc(var(--i)*2s)}
+  .n b{display:block;color:var(--ink);font-size:15px;margin-bottom:3px}
+  .n:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:17px}
+  @keyframes lit{0%,19%{border-color:var(--blue);background:var(--blue-soft)}24%,100%{border-color:var(--line);background:#fff}}
+  .hold{border-style:dashed;border-color:var(--teal)}
+  .lanes{display:grid;gap:14px;margin-top:4px}
+  .lane{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--paper)}
+  .lane h3,.two h3{margin:0 0 10px;font-size:15px;color:var(--ink)}
+  .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .s{border-radius:9px;padding:9px 6px;text-align:center;font-size:13.5px;line-height:1.5;border:1.5px solid}
+  .ok{color:var(--teal);background:var(--teal-soft);border-color:#99F6E4}
+  .re{color:var(--amber);background:var(--amber-soft);border-color:#FCD34D;animation:retry 2.4s ease-in-out infinite}
+  @keyframes retry{0%,100%{box-shadow:0 0 0 0 rgba(180,83,9,.32)}55%{box-shadow:0 0 0 7px rgba(180,83,9,0)}}
+  .lane p{margin:10px 0 0;font-size:14px}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .two ul{margin:0;padding-left:18px}.two li{margin-bottom:7px}
+  .mine{border-left:4px solid var(--amber);background:var(--amber-soft);border-radius:0 12px 12px 0;padding:16px 20px}
+  .mine p{margin:0 0 9px}.mine p:last-child{margin:0}.mine strong{color:var(--ink)}
+  section>p{margin:0 0 14px}section>p strong{color:var(--ink)}
+  .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  tr:last-child td{border-bottom:0} table{font-size:14px}
+  @media(max-width:720px){main{padding:24px 16px 40px}h1{font-size:26px}.masthead-inner{padding:12px 16px}
+   .flow{grid-template-columns:1fr}.n:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-26px;transform:translateX(-50%)}
+   .two{grid-template-columns:1fr}.card{padding:14px}}
+  @media(prefers-reduced-motion:reduce){.n,.re{animation:none}}
+</style></head><body><header class="masthead"><div class="masthead-inner"><a class="back" href="../index.html">← 返回霖间密报</a><div class="meta">霖间密报 NO.03 · 文章解读 · 凌霜 · 2026-12-30</div></div></header><main>
+<div class="hero"><div class="kicker">文章解读 · ALWAYS-ON AGENT · 持久执行</div>
+<h1>常驻 Agent 背后的持久执行</h1>
+<p class="deck">你睡着的时候，后端重启了一次，第二天早上简报照样送到。Temporal 这篇文章讲的，就是中间那些没人看见的协调工作该由谁来做。</p></div>
+
+<div class="kp"><p><strong>一句话结论：</strong>Agent 一旦要在用户离开后继续工作，等待、重试、审批和清理就不能只存在进程内存里，要由一个会记录进度的执行层保管。</p>
+<p>文章的做法是保留现有模型和 Agent SDK，用 Temporal 负责外围协调。每一步的结果记录下来，崩溃后从记录处继续。</p></div>
+
+<section><h2>一、常驻之后，系统多了三类问题</h2>
+<p>聊天式 Agent 收到消息才干活，回复完就空闲。常驻 Agent 在两次对话之间也在工作。文章用一个投资组合助手举例：每小时查一次股票，早上出汇总，遇到大事立刻提醒。</p>
+<div class="tw"><table><thead><tr><th>变化</th><th>带来的要求</th></tr></thead><tbody><tr><td>干完活和送达结果，不在同一时间</td><td>任务调度和消息送达要分开管理</td></tr><tr><td>活跃的 Agent 数量忽高忽低</td><td>要有控制面，按需分配算力、上下文、工具和权限</td></tr><tr><td>失败时没有用户在场</td><td>重试、上报和清理要提前写进流程，不能等人点“再试一次”</td></tr></tbody></table></div>
+</section>
+
+<section><h2>二、调度：等待由执行层保管</h2>
+<div class="card"><div class="flow" style="--n:5;--t:10s"><div class="n" style="--i:0"><b>提交任务</b>带上参数和延迟时间，延迟为 0 就是立即执行</div><div class="n" style="--i:1"><b>Temporal 保管等待</b>不占用 Worker 进程，后端重启也不丢</div><div class="n" style="--i:2"><b>到点派发</b>有可用的 Worker 就执行，失败按策略重试</div><div class="n" style="--i:3"><b>保存结果</b>分析结论先存下来</div><div class="n" style="--i:4"><b>单独送达</b>急事马上提醒，其余进晨报</div></div>
+<div class="caption"><p>现在做和以后做走同一条提交路径，这条路径上不用自己维护定时器表和轮询程序。送达也是独立任务，消息服务出故障时只重试送达，<strong>不用重跑分析</strong>。</p></div></div>
+<p style="margin-top:18px">怎么选调度方式，会影响 Temporal Cloud 的计费。下面是文章给出的基础 Action 数，重试和心跳等另算：</p>
+<div class="tw"><table><thead><tr><th>方式</th><th>适合</th><th>基础 Action</th></tr></thead><tbody><tr><td>Standalone Activity（独立执行的单个操作）</td><td>一次性唤醒</td><td>1</td></tr><tr><td>Workflow 只包一层 Activity</td><td>文章建议去掉这层包装</td><td>2</td></tr><tr><td>Schedule 触发 Workflow</td><td>周期任务，需要防重叠、暂停或修改</td><td>3，未含其中的 Activity</td></tr></tbody></table></div>
+</section>
+
+<section><h2>三、资源：文件和机器的寿命要分开</h2>
+<div class="card"><div class="flow" style="--n:5;--t:10s"><div class="n" style="--i:0"><b>等工作区空闲</b>确认没有任务在用</div><div class="n" style="--i:1"><b>保存文件</b>写入外部存储</div><div class="n" style="--i:2"><b>记录结果</b>保存成功这件事被记下</div><div class="n" style="--i:3"><b>释放虚拟机</b>记录之后若崩溃，从这一步接着走</div><div class="n" style="--i:4"><b>下次恢复</b>由应用代码取回文件</div></div>
+<div class="caption"><p>有客户用 Temporal 管理一批预热好的虚拟机，用闲置成本换更短的启动等待。预热多少、闲置多久回收，仍由应用自己决定。</p><p><strong>容易误会的一点：</strong>Workflow 在等待，不代表虚拟机已暂停，也不会自动停止计费。</p></div></div>
+</section>
+
+<section><h2>四、可靠性：重试边界决定重做多少</h2>
+<p>这是全文最关键的设计选择。Temporal 把一次外部操作叫 Activity，只有完成并记录下来的 Activity 才能在恢复时复用。假设取数和模型调用都成功了，最后写入失败：</p>
+<div class="card"><div class="lanes">
+<div class="lane"><h3>粗粒度：整个回合包成一个 Activity</h3><div class="row"><div class="s re">取数<br>可能重做</div><div class="s re">模型调用<br>可能重做</div><div class="s re">写入<br>重试</div></div><p>改造少，SDK 继续管内部循环。除非运行时自己存了检查点，否则重试可能把前面的调用再跑一遍。</p></div>
+<div class="lane"><h3>细粒度：每次调用各是一个 Activity</h3><div class="row"><div class="s ok">取数<br>复用结果</div><div class="s ok">模型调用<br>复用结果</div><div class="s re">写入<br>只重试这步</div></div><p>恢复更省，但集成方式要能把单次调用暴露给 Temporal。</p></div></div>
+<div class="caption"><p>还有第三种接法：Agent 循环留在原来的运行时，把一段固定 Workflow 当工具给它调用。模型决定何时发起，代码规定必须走哪些步骤。</p><p><strong>副作用仍要自己防重。</strong>外部动作已发生、完成状态却没记上时，Activity 会再跑一次。发消息这类操作需要稳定的操作 ID，或由接收方去重。</p></div></div>
+</section>
+
+<section><h2>五、记忆更新和审批，也按同样思路处理</h2>
+<div class="two"><div class="prose"><h3>记忆：先备好，再发布</h3><p>会话结束后，后台整理对话并修正旧笔记。模型产出的修订稿先持久保存，再单独发布。</p><p>数据库暂时不可用时，只重试发布，不用再调模型。发布成功前，后续会话仍读旧版本。</p></div>
+<div class="prose"><h3>审批：跟着会话保存</h3><p>你关掉 App，待审批的事项仍留在会话 Workflow 里。到期未批，可以自动作废并触发清理。</p><p>但授权仍归应用管：审批要写明允许的动作和参数，工具执行时还要再查一次权限。文中对应的 Temporal Agent Kit 示例仍是实验性质。</p></div></div>
+</section>
+
+<section><h2>六、职责怎么分</h2>
+<div class="two"><div class="prose"><h3>Temporal 负责</h3><ul><li>保管等待中的任务和已完成的结果</li><li>到点派发，按策略重试</li><li>协调各步骤的顺序、期限和清理分支</li></ul></div>
+<div class="prose"><h3>应用仍要负责</h3><ul><li>什么事值得打扰用户</li><li>文件存储、快照和虚拟机的实际操作</li><li>权限校验和副作用去重</li><li>记忆内容的质量与来源</li></ul></div></div>
+</section>
+
+<section><h2>七、凌霜的判断</h2>
+<div class="mine"><p><strong>思路值得学，产品不必急着上。</strong>原文也承认，数据库加队列同样能做到，代价是自己维护任务、队列、重试和完成记录之间的一致性。任务少、步骤短时，现有方案通常够用；跨小时等待、多步副作用和人工审批同时出现时，持久执行才更划算。</p>
+<p><strong>先从贵的和不可逆的步骤拆起。</strong>模型调用、对外发送、写库优先单独设边界，其余可以先按整个回合包起来。</p>
+<p><strong>证据要打折看。</strong>这是厂商自己的博客，客户案例多数匿名，投资助手也是示意场景。全文没有给出故障恢复率、延迟或总成本的实测数据。</p></div>
+</section>
+
+<section><h2>八、想验证，先做这三个测试</h2>
+<div class="prose"><ul class="clean"><li>在唤醒时间到来前重启 Worker，看任务是否照常执行。</li><li>模型调用完成后打断这一回合，看它是接着走，还是重新推理。</li><li>审批等待期间断开连接，看重新连上后事项是否还在。</li></ul><p style="margin-top:10px">每次都对照执行记录和外部结果：什么恢复了，什么重复了，用户最终收到了什么。</p></div>
+</section>
+<p class="foot">原文：<a href="https://temporal.io/blog/the-durable-execution-behind-always-on-agents">The Durable Execution behind always-on agents</a>，Sam Ingbar，Temporal，2026-12-11。第一至六节和第八节整理自原文，第七节为凌霜的分析。图示为依据原文重绘。</p>
+</main></body></html>
